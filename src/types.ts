@@ -4,7 +4,7 @@
 export type Item = {
   id: string;                 // file name
   receivedAt: string;         // ISO time the agent picked it up
-  format: "eml" | "html" | "text" | "csv" | "unknown";
+  format: "eml" | "html" | "text" | "csv" | "json" | "unknown";
   from: string;               // sender address ("" when not an email)
   replyTo: string;
   subject: string;

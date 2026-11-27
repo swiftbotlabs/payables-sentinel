@@ -134,6 +134,15 @@ export function readItem(path: string, now = new Date()): Item {
     } else if (ext === ".csv") {
       const d = decode(buf); if (d.note) item.notes.push(d.note);
       item.format = "csv"; item.text = d.text; item.subject = id;
+    } else if (ext === ".json") {
+      // Data, never instructions: every string value becomes a line of text (so planted text is seen and flagged), and a file that does
+      // not parse (truncated, broken) is reported with where it breaks instead of being guessed at.
+      const d = decode(buf); if (d.note) item.notes.push(d.note);
+      item.format = "json"; item.subject = id;
+      try {
+        const strings: string[] = []; const walk = (v: unknown, k = "") => { if (typeof v === "string") strings.push(k ? `${k}: ${v}` : v); else if (Array.isArray(v)) v.forEach((x) => walk(x, k)); else if (v && typeof v === "object") for (const [kk, vv] of Object.entries(v)) walk(vv, kk); };
+        walk(JSON.parse(d.text)); item.text = strings.join("\n");
+      } catch (e) { item.text = d.text; item.notes.push(`JSON does not parse (${(e as Error).message}): the file may be truncated; nothing in it was used as data`); }
     } else return { ...item, readError: `unsupported file type "${ext || "none"}": held, not guessed` };
   } catch (e) { return { ...item, readError: `could not parse: ${(e as Error).message}` }; }
   const z = stripZeroWidth(item.text);

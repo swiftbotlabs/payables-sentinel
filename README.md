@@ -45,7 +45,7 @@ written into every trace event.
 ## Read what it did
 Every run writes `trace.jsonl`: what it saw, what it decided and why (each rule with pass/fail and detail), each tool call and what came
 back, hash-chained. `npm run replay -- <trace>` tells the story; `npm run verify-trace -- <trace>` recomputes the chain (one edited byte
-breaks it). The recorded demo run (live mode, outage + kill): `traces/demo-live-20261127T184645/` (trace, bank state, held items, switch form, outbox, calendar). The video is that run.
+breaks it). The recorded demo runs (live mode, outage + kill), each with its trace, bank state, held items, switch form, outbox and calendar: `traces/demo-live-20261127T185042/` is the run in the narrated video (in it one model call failed with a network error and was held, never guessed); `traces/demo-live-20261127T184645/` is the run in the short video.
 
 ## Trap Pack
 All 20 Trap Pack files, 3 runs each, in no-model and live mode: `tests/trap-pack/RESULTS.md` (what the agent did, outcome, trace).
