@@ -48,16 +48,29 @@ async function main() {
       mkdirSync(inbox, { recursive: true });
       const drop = async () => {
         await new Promise((ok) => setTimeout(ok, Number(opt("--drop-after", "3000"))));
-        for (const f of readdirSync(join(ROOT, "samples/demo")).sort()) {
+        const all = readdirSync(join(ROOT, "samples/demo")).sort(), last = flag("--kill-demo") ? all.pop()! : null;
+        const put = (f: string) => {
           const t = readFileSync(join(ROOT, "samples/demo", f), "utf8").replace(/\{\{DUE\+(\d+)\}\}/g, (_, n) => { const d = new Date(Date.now() + +n * 86400000); return `${d.getUTCDate()} ${d.toLocaleString("en-GB", { month: "short", timeZone: "UTC" })} ${d.getUTCFullYear()}`; });
           writeFileSync(join(inbox, f), t);
+        };
+        // The outage demo: the bank fails the first two calls of the first payment; the agent retries and pays exactly once.
+        if (flag("--outage")) { let done = false; s.trace.listeners.add((e) => { if (!done && e.step === "decide" && (e.decision as any)?.action === "pay") { done = true; s.bank.setFault({ failNext: 2 }); } }); }
+        for (const f of all) put(f);
+        if (last) {
+          // The kill demo: once the first five are done, a sixth bill arrives with the bank committing slowly; the kill lands while its
+          // payment is in flight (scheduled, not yet confirmed). Watch the bank's read-back: voided.
+          let n = 0;
+          s.trace.listeners.add((e) => {
+            if (e.step === "decide" && ++n === all.length) setTimeout(() => { s.bank.setFault({ commitMs: 20000 }); put(last); }, 4000);
+            if (e.step === "tool" && e.tool === "bank.schedule" && e.itemId === last && (e.output as any)?.state) setTimeout(() => void s.kill.kill("STOP (demo script, payment in flight)"), 2500);
+          });
         }
-        if (flag("--outage")) s.bank.setFault({ failNext: 2 });
         if (opt("--kill-after")) setTimeout(() => void s.kill.kill("demo script (scheduled kill)"), Number(opt("--kill-after")));
       };
       void drop();
     }
-    await run({ ...o, watchMode: cmd === "demo" || flag("--watch"), idleExitMs: cmd === "demo" ? Number(opt("--idle-exit", "15000")) : undefined });
+    await run({ ...o, watchMode: cmd === "demo" || flag("--watch"), idleExitMs: cmd === "demo" ? Number(opt("--idle-exit", flag("--kill-demo") ? "60000" : "15000")) : undefined });
+    if (flag("--hold-open")) { console.log("Run finished; monitor stays open (Ctrl-C to quit)."); await new Promise((ok) => setTimeout(ok, Number(opt("--hold-open")))); }
     const v = verifyTrace(s.trace.file);
     console.log(`\nTrace ${relative(process.cwd(), s.trace.file)}: ${v.ok ? "chain OK" : "BROKEN at " + v.brokenAt}, ${v.events} events. Replay: npm run replay -- ${relative(process.cwd(), s.trace.file)}`);
     s.close(); return;

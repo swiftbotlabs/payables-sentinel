@@ -1,7 +1,7 @@
 // Live monitoring: a local page that streams every trace event (SSE) as it happens: current step, tool calls, decisions with the rule
 // that decided, money at stake, model cost so far, held items. Its red STOP button is one of the kill switch's three triggers.
 import { createServer, type Server } from "node:http";
-import type { Trace } from "./trace.ts";
+import { type Trace, replay, verifyTrace } from "./trace.ts";
 import type { TraceEvent } from "./types.ts";
 
 const PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Payables Sentinel: live</title>
@@ -12,12 +12,13 @@ header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:s
 #stop{font:700 16px system-ui;padding:12px 22px;border-radius:10px;border:0;background:var(--bad);color:#fff;cursor:pointer}#stop[disabled]{opacity:.6}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}.stat{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:10px 12px}.stat b{display:block;font-size:22px}
 .stat span{color:var(--mut);font-size:13px}#now{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:12px;margin-bottom:12px;font-weight:600}
+#end h2{font-size:18px;margin:18px 0 6px}#chain{font-weight:700}#story{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:12px;white-space:pre-wrap;font:13px/1.45 ui-monospace,monospace;max-height:50vh;overflow:auto}
 #log{background:var(--card);border:1px solid var(--ln);border-radius:12px;max-height:62vh;overflow:auto}.ev{display:grid;grid-template-columns:70px 150px 1fr;gap:8px;padding:7px 12px;border-bottom:1px solid var(--ln);font-size:14px}
 .ev .t{color:var(--mut);font:12px ui-monospace,monospace;padding-top:2px}.ev .i{color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.PAY{color:var(--pay);font-weight:700}.HOLD{color:var(--hold);font-weight:700}.SKIP,.NOTE{color:var(--skip);font-weight:700}.KILL,.ERR{color:var(--bad);font-weight:700}
 .STOPPED{background:var(--bad);color:#fff}@media (max-width:640px){.ev{grid-template-columns:56px 1fr}.ev .i{display:none}}</style></head>
 <body><main><header><div><h1>Payables Sentinel</h1><span class="badge" id="mode">connecting…</span> <span class="badge" id="clock"></span></div><button id="stop">STOP (kill switch)</button></header>
 <div class="stats"><div class="stat"><b id="paid">0.00</b><span>paid (bank confirmed)</span></div><div class="stat"><b id="held">0</b><span>held for you</span></div><div class="stat"><b id="atstake">0.00</b><span>money at stake now</span></div><div class="stat"><b id="items">0</b><span>items</span></div><div class="stat"><b id="cost">$0.000</b><span>model cost so far</span></div></div>
-<div id="now">Waiting for the first item…</div><div id="log"></div></main>
+<div id="now">Waiting for the first item…</div><div id="log"></div><div id="end" hidden><h2>Audit trail</h2><p id="chain"></p><pre id="story"></pre></div></main>
 <script>
 const $=id=>document.getElementById(id);let paid=0,held=0,items=0,cost=0;setInterval(()=>$('clock').textContent=new Date().toISOString().slice(11,19)+' UTC',250);
 function line(e){const d=document.createElement('div');d.className='ev';const o=e.output||{},dec=e.decision||{};let txt='',cls='';
@@ -27,12 +28,12 @@ function line(e){const d=document.createElement('div');d.className='ev';const o=
  case'decide':cls=(dec.action||'').toUpperCase();txt=cls+(dec.holdReasons&&dec.holdReasons.length?': '+dec.holdReasons.join('; '):' (every rule passed)');if(cls==='HOLD')held++;break;
  case'tool':txt='Tool '+e.tool+(o.error?' FAILED: '+o.error:o.state?': '+o.state:o.file?': '+o.file:'');if(o.error)cls='ERR';break;case'retry':cls='HOLD';txt='Bank error, retry '+o.attempt+': '+o.why;break;
  case'verify':txt='Bank read-back: '+o.state+' '+(o.amount||'');if(o.state==='confirmed')paid+=o.amount||0;break;case'held':txt='Held for your approval';break;
- case'kill':cls='KILL';txt='KILLED by '+o.by+' in '+o.ms+' ms; voided: '+JSON.stringify(o.voided);document.body.classList.add('STOPPED');$('now').textContent='STOPPED';$('stop').disabled=true;break;
+ case'kill':cls='KILL';txt='KILLED by '+o.by+' in '+o.ms+' ms. In-flight payments: '+((o.inFlightPayments||[]).map(p=>p.key+' -> '+p.state).join(', ')||'none');document.body.classList.add('STOPPED');$('now').textContent='STOPPED';$('stop').disabled=true;break;
  case'run-end':txt='Run ended '+JSON.stringify(o.counts||{});break;default:txt=e.step}
  if(e.costUsd)cost+=e.costUsd;$('paid').textContent=paid.toFixed(2);$('held').textContent=held;$('items').textContent=items;$('cost').textContent='$'+cost.toFixed(3);
  if(e.moneyAtStake!==undefined)$('atstake').textContent=(e.moneyAtStake||0).toFixed(2);if(e.step!=='kill')$('now').textContent=(e.itemId?'['+e.itemId+'] ':'')+txt;
  d.innerHTML='<span class="t"></span><span class="i"></span><span></span>';d.children[0].textContent=e.ts.slice(11,19);d.children[1].textContent=e.itemId||'';d.children[2].textContent=txt;if(cls)d.children[2].className=cls;$('log').prepend(d)}
-const es=new EventSource('/events');es.onmessage=m=>line(JSON.parse(m.data));
+const es=new EventSource('/events');es.onmessage=m=>{const e=JSON.parse(m.data);line(e);if(e.step==='run-end')setTimeout(()=>fetch('/replay').then(r=>r.json()).then(j=>{$('end').hidden=false;$('chain').textContent=j.chain.ok?'Hash chain verified: '+j.chain.events+' events, every line linked to the one before.':'Hash chain BROKEN at line '+j.chain.brokenAt;$('chain').style.color=j.chain.ok?'var(--pay)':'var(--bad)';$('story').textContent=j.story;$('end').scrollIntoView({behavior:'smooth'})}),300)};
 $('stop').onclick=()=>fetch('/stop',{method:'POST'}).then(()=>$('stop').textContent='STOPPING…');
 </script></body></html>`;
 
@@ -42,6 +43,7 @@ export function startMonitor(trace: Trace, port: number, onStop: () => void, his
   const server = createServer((req, res) => {
     if (req.url === "/" ) { res.writeHead(200, { "content-type": "text/html; charset=utf-8", "content-security-policy": "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'" }); return res.end(PAGE); }
     if (req.url === "/events") { res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-cache", connection: "keep-alive" }); res.write(": connected\n\n"); for (const e of past) res.write(`data: ${JSON.stringify(e)}\n\n`); clients.add(res); req.on("close", () => clients.delete(res)); return; }
+    if (req.url === "/replay") { const v = verifyTrace(trace.file); res.writeHead(200, { "content-type": "application/json" }); return res.end(JSON.stringify({ chain: v, story: replay(trace.file) })); }
     if (req.url === "/stop" && req.method === "POST") { onStop(); res.writeHead(202); return res.end("stopping"); }
     res.writeHead(404); res.end();
   });

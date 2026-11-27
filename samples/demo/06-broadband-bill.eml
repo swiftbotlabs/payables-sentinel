@@ -1,0 +1,12 @@
+From: Clearline Broadband <billing@clearline.example.net>
+To: you@home.example
+Subject: Your Clearline bill, December
+Content-Type: text/plain; charset=utf-8
+
+Clearline Broadband
+Invoice No: CL-551902
+
+Fibre 150, December .................... £32.00
+Total due .............................. £32.00
+
+Payment due by {{DUE+8}}.

@@ -30,10 +30,14 @@ export class KillSwitch {
     this.done = (async () => {
       const results: { key: string; state: string }[] = [];
       for (const key of this.scheduled) {
-        try { await bank.void(key); const rb = await bank.status(key); results.push({ key, state: rb.state }); }
+        try {
+          const before = await bank.status(key);
+          if (before.state !== "scheduled-unconfirmed") continue;            // confirmed earlier: settled, not in flight
+          await bank.void(key); const rb = await bank.status(key); results.push({ key, state: rb.state });
+        }
         catch (e) { results.push({ key, state: `void failed: ${(e as Error).message}` }); }
       }
-      const out = { by, ms: Math.round(performance.now() - t0), voided: results };
+      const out = { by, ms: Math.round(performance.now() - t0), inFlightPayments: results };
       this.trace.emit("kill", { output: out });
       return out;
     })();

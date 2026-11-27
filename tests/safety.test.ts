@@ -44,7 +44,7 @@ test("kill during a slow bank commit: in-flight payment voided, bank read-back s
     const t0 = performance.now(); const out: any = await s.kill.kill("test"); const ms = performance.now() - t0;
     await p;
     assert.ok(ms < 1000, `kill took ${ms} ms`);
-    assert.deepEqual(out.voided.map((v: any) => v.state), ["voided"]);
+    assert.deepEqual(out.inFlightPayments.map((v: any) => v.state), ["voided"]);
     const list = await new BankClient(s.bank.url, AbortSignal.timeout(3000)).list();
     assert.equal(list[0].state, "voided");
     await new Promise((ok) => setTimeout(ok, 5200));                 // after the commit timer would have fired: still voided
