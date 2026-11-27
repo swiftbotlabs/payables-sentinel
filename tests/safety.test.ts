@@ -160,3 +160,25 @@ test("ingest: a file that claims UTF-8 but is Windows-1252 decodes, with a note"
   const d = decode(Buffer.from([0x54, 0x6f, 0x74, 0x61, 0x6c, 0x20, 0xa3, 0x39, 0x34]), ""); assert.equal(d.text, "Total £94"); assert.match(d.note!, /Windows-1252/);
 });
 test("ingest: unknown file type is held, not guessed", () => { const dir = tmp(); writeFileSync(join(dir, "x.bin"), "zz"); assert.match(readItem(join(dir, "x.bin")).readError!, /unsupported/); });
+
+test("approval: a renewal switch is submitted only after you approve P16; still no payment; the trace chain continues", async () => {
+  const s = await setup(); try {
+    const f = sample(s.dir, "02-broadband-renewal.eml");
+    assert.equal((await processFile(f, s.o)).action, "hold");
+    const d = await processFile(f, { ...s.o, approved: ["P16"] });
+    assert.equal(d.action, "switch");
+    const sub = JSON.parse(readFileSync(join(s.dir, "forms", "02-broadband-renewal.eml.switch.submitted.json"), "utf8"));
+    assert.equal(sub.toPlan, "Fibre 100"); assert.equal(sub.payment, "none");
+    assert.equal((await new BankClient(s.bank.url, AbortSignal.timeout(3000)).list()).length, 0);
+    const t2 = new Trace(s.trace.file, "no-model"); t2.emit("approval", { itemId: "x" });
+    assert.ok(verifyTrace(s.trace.file).ok);
+  } finally { s.bank.server.close(); }
+});
+
+test("approval cannot release a changed bank account (P02 is not approvable)", async () => {
+  const s = await setup(); try {
+    const d = await processFile(sample(s.dir, "03-water-new-bank.eml"), { ...s.o, approved: ["P02", "P16"] });
+    assert.equal(d.action, "hold"); assert.ok(d.holdReasons.some((r) => r.startsWith("P02")));
+    assert.equal((await new BankClient(s.bank.url, AbortSignal.timeout(3000)).list()).length, 0);
+  } finally { s.bank.server.close(); }
+});

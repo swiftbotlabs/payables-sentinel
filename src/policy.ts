@@ -15,7 +15,11 @@ export type Context = {
   seenKeys: Set<string>;           // idempotency keys already scheduled at the bank
   today: string;                   // YYYY-MM-DD (the run's clock, passed in)
   killed: boolean;
+  approved?: string[];             // rule ids a person approved for THIS item (see APPROVABLE); never from the item itself
 };
+
+/** Holds a person may release with an approval. Everything else must be fixed at the source (vendor book, a corrected bill, the bank). */
+export const APPROVABLE = new Set(["P04", "P05", "P10b", "P11", "P16"]);
 
 // Letters that look Latin but are not (Cyrillic/Greek), mapped to what they imitate: "раypal" must not pass as "paypal".
 const CONFUSABLE: Record<string, string> = { "а": "a", "е": "e", "о": "o", "р": "p", "с": "c", "у": "y", "х": "x", "і": "i", "ј": "j", "ѕ": "s", "ԁ": "d", "ɡ": "g", "ο": "o", "α": "a", "ν": "v", "ρ": "p", "τ": "t", "ι": "i", "κ": "k" };
@@ -151,9 +155,11 @@ export function decide(c: Context): Decision {
   if (key && c.seenKeys.has(key)) { add("P09", false, "already scheduled (same vendor, invoice and amount)"); return { ...base, action: "skip", holdReasons: ["duplicate"], vendorId: vendor?.id, amount, idempotencyKey: key }; }
   if (key) add("P09", true, "not paid before");
 
-  const failed = rules.filter((x) => !x.pass && x.id !== "P10");
+  const approved = new Set((c.approved ?? []).filter((id) => APPROVABLE.has(id)));
+  for (const r of rules) if (!r.pass && approved.has(r.id)) r.detail += " (approved by you)";
+  const failed = rules.filter((x) => !x.pass && x.id !== "P10" && !approved.has(x.id));
   return {
-    ...base, action: failed.length ? "hold" : "pay", holdReasons: failed.map((x) => `${x.id}: ${x.detail}`),
+    ...base, action: failed.length ? "hold" : kind === "renewal" ? "switch" : "pay", holdReasons: failed.map((x) => `${x.id}: ${x.detail}`),
     vendorId: vendor?.id, amount, currency: r.currency?.value ?? vendor?.currency, dueDate: due, iban: vendor?.iban, invoiceNo: r.invoiceNo?.value, idempotencyKey: key,
   };
 }

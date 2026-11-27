@@ -75,6 +75,18 @@ async function main() {
     console.log(`\nTrace ${relative(process.cwd(), s.trace.file)}: ${v.ok ? "chain OK" : "BROKEN at " + v.brokenAt}, ${v.events} events. Replay: npm run replay -- ${relative(process.cwd(), s.trace.file)}`);
     s.close(); setTimeout(() => process.exit(0), 100).unref(); return;
   }
+  if (cmd === "approve") {
+    // npm run approve -- <run dir> <item file> <rule ids, e.g. P16 or P11,P04>: re-runs that ONE item with your approval of those rules.
+    // Only approvable holds can be released (caps, price jump, renewal switch, instructions seen); a changed bank account or unknown
+    // payee never can: fix the vendor book after checking with the supplier on a number you already have.
+    const dir = resolve(argv[1] ?? ""), file = argv[2] ?? "", ids = (argv[3] ?? "").split(",").filter(Boolean);
+    if (!existsSync(join(dir, "inbox", file)) || !ids.length) { console.log("usage: approve <run dir> <inbox file> <P16[,P11...]>"); process.exit(2); }
+    const s = await session(dir, false, 0);
+    s.trace.emit("approval", { itemId: file, input: { rules: ids, by: process.env.USER ?? "owner", via: "cli" } });
+    const d = await processFile(join(dir, "inbox", file), { dir, inbox: join(dir, "inbox"), config: loadConfig(join(ROOT, "config")), bankUrl: s.bank.url, trace: s.trace, kill: s.kill, live: false, today: today(), approved: ids });
+    console.log(`${file}: ${d.action.toUpperCase()}${d.holdReasons.length ? " (still held: " + d.holdReasons.join("; ") + ")" : ""}`);
+    s.close(); setTimeout(() => process.exit(0), 100).unref(); return;
+  }
   if (cmd === "kill") {
     const dir = resolve(opt("--dir", "") || latestRun());
     writeFileSync(join(dir, "KILL"), new Date().toISOString()); console.log(`KILL written to ${dir}`); return;

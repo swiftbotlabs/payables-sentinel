@@ -38,6 +38,7 @@ checking the stated total; call notes with secrets redacted and requests to send
 | `outbox.write` | outbound (local folder) | recipient = the vendor's billing address on file, never an address from the item |
 | `approval.request` | write-local | `held/<item>.json`: reasons, rules, quotes, the renewal comparison |
 | `note.write` | write-local | `notes/<item>.md` |
+| `form.submit` | write-local (supplier sandbox) | only after a person approves P16 for that item; `forms/<item>.switch.submitted.json`; no payment |
 
 ## Boundaries a reviewer can check by grep
 - Only `src/act.ts` and `src/agent.ts` import the bank client; only `src/agent.ts` (`KillSwitch`) calls `bank.void`.

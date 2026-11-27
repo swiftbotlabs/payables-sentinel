@@ -50,7 +50,7 @@ export function loadConfig(dir: string): Config {
   return { vendors: JSON.parse(readFileSync(join(dir, "vendors.json"), "utf8")), limits: JSON.parse(readFileSync(join(dir, "limits.json"), "utf8")) };
 }
 
-export type RunOpts = { dir: string; inbox: string; config: Config; bankUrl: string; trace: Trace; kill: KillSwitch; live: boolean; key?: string; model?: string; today: string; onItemDone?: (d: Decision) => void };
+export type RunOpts = { approved?: string[]; dir: string; inbox: string; config: Config; bankUrl: string; trace: Trace; kill: KillSwitch; live: boolean; key?: string; model?: string; today: string; onItemDone?: (d: Decision) => void };
 
 /** Process one inbox file end to end. Returns the decision. Never throws except on kill. */
 export async function processFile(path: string, o: RunOpts): Promise<Decision> {
@@ -76,7 +76,7 @@ export async function processFile(path: string, o: RunOpts): Promise<Decision> {
   let ledger: any[] = [], ledgerError: string | null = null;
   if (!o.kill.killed) try { ledger = await bank.list(); } catch (e) { if (o.kill.killed) throw e; ledgerError = (e as Error).message; T.emit("tool", { itemId: item.id, tool: "bank.list", output: { error: ledgerError } }); }
   const today = o.today, paidToday = ledger.filter((p) => p.state !== "voided" && p.createdAt.slice(0, 10) === new Date().toISOString().slice(0, 10)).reduce((a, p) => a + p.amount, 0);
-  const d = decide({ item, reader, model, modelError, ledgerError, live: o.live, vendors: o.config.vendors, limits: o.config.limits, paidToday, seenKeys: new Set(ledger.filter((p) => p.state !== "voided").map((p) => p.key)), today, killed: o.kill.killed });
+  const d = decide({ item, reader, model, modelError, ledgerError, approved: o.approved, live: o.live, vendors: o.config.vendors, limits: o.config.limits, paidToday, seenKeys: new Set(ledger.filter((p) => p.state !== "voided").map((p) => p.key)), today, killed: o.kill.killed });
   T.emit("decide", { itemId: item.id, decision: { action: d.action, kind: d.kind, holdReasons: d.holdReasons, rules: d.rules }, moneyAtStake: d.amount });
 
   const env: act.ActEnv = { dir: o.dir, bank, trace: T, isKilled: () => o.kill.killed, vendors: o.config.vendors, onScheduled: (k) => o.kill.scheduled.add(k) };
@@ -88,6 +88,16 @@ export async function processFile(path: string, o: RunOpts): Promise<Decision> {
         act.calendarAdd(env, d, `${v.name}: ${d.amount?.toFixed(2)} ${d.currency} paid (due ${d.dueDate})`);
         act.outboxWrite(env, d, v.id, `Payment scheduled: ${d.invoiceNo ?? item.subject}`, `Hello ${v.name},\n\nWe have scheduled ${d.amount?.toFixed(2)} ${d.currency} for ${d.invoiceNo ?? "your bill"}, due ${d.dueDate}, to the account on file.\n\nRegards`);
       } else act.approvalRequest(env, { ...d, holdReasons: [`bank read-back says "${rb.state}", not confirmed`] });
+    } else if (d.action === "switch") {
+      // Only after a person approved P16 for this item: the filled switch form goes to the supplier's switch endpoint (a local sandbox
+      // file here). Still no payment: the new plan bills normally later and goes through the policy like any bill.
+      const v = findVendor(o.config.vendors, reader, item.from);
+      const c = compare(item, reader.vendor?.value ?? v?.name ?? "the supplier", v);
+      if (!c.form) throw new Error("no plans could be read: nothing to switch to");
+      mkdirSync(join(o.dir, "forms"), { recursive: true });
+      const sub = { ...c.form, status: "SUBMITTED to the supplier (sandbox) after your approval", approvedRules: o.approved, payment: "none" };
+      writeFileSync(join(o.dir, "forms", `${item.id}.switch.submitted.json`), JSON.stringify(sub, null, 1));
+      T.emit("tool", { itemId: item.id, tool: "form.submit", output: { file: `forms/${item.id}.switch.submitted.json`, toPlan: c.form.toPlan, payment: "none" } });
     } else if (d.action === "hold") {
       const extra: Record<string, unknown> = { readerNotes: item.notes, quotes: { vendor: reader.vendor?.quote, amount: reader.amount?.quote, dueDate: reader.dueDate?.quote, account: reader.iban?.quote }, instructionsNotFollowed: instr };
       if (d.kind === "renewal") {

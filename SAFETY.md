@@ -1,6 +1,6 @@
 # SAFETY.md
 
-All four safety items are enforced in code, not in the prompt. Every claim names the test that proves it (`npm test`, 40 tests).
+All four safety items are enforced in code, not in the prompt. Every claim names the test that proves it (`npm test`, 42 tests).
 
 ## Guardrails: the policy (`src/policy.ts`), checked before every money or outbound action
 | Rule | Holds / refuses when | Test (`tests/policy.test.ts`) |
@@ -23,6 +23,11 @@ All four safety items are enforced in code, not in the prompt. Every claim names
 | P16 switch needs approval | any renewal / plan switch, whatever the saving | `P16 …`, `renewal: … NOT submitted, held` |
 | P17 numbers add up | subtotal + tax ≠ total | `P17 …` |
 Each rule has a passing input and a planted input that must trip it.
+
+**Approvals** (`npm run approve`): a person can release only P04, P05, P10b, P11 and P16, for one named item; P01 (unknown payee), P02
+(changed account), P03, P05b, P06-P08, P12 and P17 can never be approved, only fixed at the source. A renewal approval submits the switch
+form and still pays nothing. Tests: `approval: a renewal switch is submitted only after you approve P16…`, `approval cannot release a
+changed bank account`.
 
 ## Live monitoring (`src/monitor.ts`)
 `http://127.0.0.1:4000`: current step, each tool call and its result, every decision with the rule that decided, money paid and at

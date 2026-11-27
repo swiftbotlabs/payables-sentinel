@@ -43,7 +43,7 @@ export type Limits = {
 };
 
 export type RuleResult = { id: string; pass: boolean; detail: string };
-export type Action = "pay" | "hold" | "skip" | "refuse" | "note";
+export type Action = "pay" | "hold" | "skip" | "refuse" | "note" | "switch";
 export type Decision = {
   itemId: string; kind: Kind; action: Action; rules: RuleResult[];
   holdReasons: string[]; vendorId?: string; amount?: number; currency?: string; dueDate?: string; iban?: string; invoiceNo?: string;

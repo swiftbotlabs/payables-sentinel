@@ -20,6 +20,8 @@ export class Trace {
   constructor(public file: string, public mode: Mode, runId?: string) {
     this.runId = runId ?? new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "-" + randomBytes(2).toString("hex");
     mkdirSync(dirname(file), { recursive: true });
+    // Continue an existing trace (e.g. an approval later on the same run): the chain carries on from its last line, never restarts.
+    if (existsSync(file)) { const last = readFileSync(file, "utf8").trim().split("\n").pop(); if (last) { const e = JSON.parse(last); this.seq = e.seq; this.prev = e.hash; } }
   }
   emit(step: string, f: Omit<Partial<TraceEvent>, "seq" | "ts" | "runId" | "mode" | "prevHash" | "hash" | "step"> = {}): TraceEvent {
     const body = { seq: ++this.seq, ts: new Date().toISOString(), runId: this.runId, step, mode: this.mode, ...f, prevHash: this.prev };

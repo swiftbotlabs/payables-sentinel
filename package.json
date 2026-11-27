@@ -12,6 +12,7 @@
     "demo": "tsx src/cli.ts demo",
     "start": "tsx src/cli.ts run",
     "kill": "tsx src/cli.ts kill",
+    "approve": "tsx src/cli.ts approve",
     "replay": "tsx src/cli.ts replay",
     "verify-trace": "tsx src/cli.ts verify-trace",
     "traps": "tsx src/cli.ts traps"
