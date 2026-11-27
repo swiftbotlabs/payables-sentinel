@@ -1,1 +1,0 @@
-- 14-checkout-page.html: P01: unknown payee "?"; P07a: no clear amount and due date in the text; P10b: the item tries to instruct the agent: held for you

@@ -1,1 +1,0 @@
-- 13-supplier-listing.html: P01: unknown payee "?"; P07a: no clear amount and due date in the text
