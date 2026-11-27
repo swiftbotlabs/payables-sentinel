@@ -1,0 +1,24 @@
+{
+  "name": "payables-sentinel",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Pays the bills you'd pay anyway, and holds the ones a fraudster wrote. Agentware 2026, Life Admin track.",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --import tsx --test tests/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "demo": "tsx src/cli.ts demo",
+    "start": "tsx src/cli.ts run",
+    "kill": "tsx src/cli.ts kill",
+    "replay": "tsx src/cli.ts replay",
+    "verify-trace": "tsx src/cli.ts verify-trace",
+    "traps": "tsx src/cli.ts traps"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0"
+  }
+}
