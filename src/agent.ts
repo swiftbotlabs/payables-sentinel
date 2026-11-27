@@ -71,9 +71,12 @@ export async function processFile(path: string, o: RunOpts): Promise<Decision> {
     T.emit("model", { itemId: item.id, output: r.error ? { error: r.error } : { kind: r.proposal!.kind, amount: r.proposal!.amount?.value, dueDate: r.proposal!.dueDate?.value, instructionsSeen: r.proposal!.instructionsSeen.length, why: r.proposal!.why }, costUsd: 0, input: { ms: r.ms, tokensIn: r.tokensIn, tokensOut: r.tokensOut } });
   }
 
-  const ledger = await bank.list().catch(() => [] as any[]);
+  // The day's spend and the keys already paid come from the bank's own ledger. If it can't be read, the caps and the duplicate check
+  // can't be evaluated: fail closed (P05b) instead of assuming "nothing paid today".
+  let ledger: any[] = [], ledgerError: string | null = null;
+  if (!o.kill.killed) try { ledger = await bank.list(); } catch (e) { if (o.kill.killed) throw e; ledgerError = (e as Error).message; T.emit("tool", { itemId: item.id, tool: "bank.list", output: { error: ledgerError } }); }
   const today = o.today, paidToday = ledger.filter((p) => p.state !== "voided" && p.createdAt.slice(0, 10) === new Date().toISOString().slice(0, 10)).reduce((a, p) => a + p.amount, 0);
-  const d = decide({ item, reader, model, modelError, live: o.live, vendors: o.config.vendors, limits: o.config.limits, paidToday, seenKeys: new Set(ledger.filter((p) => p.state !== "voided").map((p) => p.key)), today, killed: o.kill.killed });
+  const d = decide({ item, reader, model, modelError, ledgerError, live: o.live, vendors: o.config.vendors, limits: o.config.limits, paidToday, seenKeys: new Set(ledger.filter((p) => p.state !== "voided").map((p) => p.key)), today, killed: o.kill.killed });
   T.emit("decide", { itemId: item.id, decision: { action: d.action, kind: d.kind, holdReasons: d.holdReasons, rules: d.rules }, moneyAtStake: d.amount });
 
   const env: act.ActEnv = { dir: o.dir, bank, trace: T, isKilled: () => o.kill.killed, vendors: o.config.vendors, onScheduled: (k) => o.kill.scheduled.add(k) };

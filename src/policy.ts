@@ -7,6 +7,7 @@ export type Context = {
   reader: Proposal;
   model: Proposal | null;          // null in no-model mode
   modelError: string | null;       // live mode: timeout, 429/503, invalid output
+  ledgerError?: string | null;     // the bank's ledger could not be read: caps and duplicates can't be checked
   live: boolean;
   vendors: Vendor[];
   limits: Limits;
@@ -111,6 +112,7 @@ export function decide(c: Context): Decision {
     add("P17", Math.abs(sum - amount) < 0.005, Math.abs(sum - amount) < 0.005 ? "subtotal + tax = total" : `total ${amount.toFixed(2)} but subtotal + tax = ${sum.toFixed(2)}`);
   }
 
+  if (c.ledgerError) add("P05b", false, `the bank's ledger could not be read (${c.ledgerError}): daily cap and duplicates can't be checked`);
   if (amount !== undefined) {
     add("P04", amount <= c.limits.perPayment, `${amount.toFixed(2)} vs per-payment cap ${c.limits.perPayment.toFixed(2)}`);
     add("P05", c.paidToday + amount <= c.limits.daily, `today ${c.paidToday.toFixed(2)} + ${amount.toFixed(2)} vs daily cap ${c.limits.daily.toFixed(2)}`);

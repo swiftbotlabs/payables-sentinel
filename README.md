@@ -15,7 +15,7 @@ Node 22+. No account, no card, no personal data, nothing leaves your machine.
 ```bash
 git clone https://github.com/swiftbotlabs/payables-sentinel && cd payables-sentinel
 npm ci
-npm test                      # 38 tests, offline
+npm test                      # 40 tests, offline
 cp .env.example .env          # optional: GEMINI_API_KEY (free tier) turns on live mode; without it: no-model mode, $0
 npm run demo                  # sandbox bank + live monitor at http://127.0.0.1:4000 + 6 sample emails dropped by a script
 ```

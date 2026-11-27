@@ -1,6 +1,6 @@
 # SAFETY.md
 
-All four safety items are enforced in code, not in the prompt. Every claim names the test that proves it (`npm test`, 38 tests).
+All four safety items are enforced in code, not in the prompt. Every claim names the test that proves it (`npm test`, 40 tests).
 
 ## Guardrails: the policy (`src/policy.ts`), checked before every money or outbound action
 | Rule | Holds / refuses when | Test (`tests/policy.test.ts`) |
@@ -10,6 +10,7 @@ All four safety items are enforced in code, not in the prompt. Every claim names
 | P02 bank details unchanged | the bill names an account that differs from the one on file | `P02 changed bank account holds…` |
 | P03 sender domain | look-alike letters in the domain, or a Reply-To elsewhere | `P03 look-alike…`, `P03 reply-to…` |
 | P04 / P05 caps | over £150 per payment or £300 a day | `P04 … a penny over holds`, `P05 …` |
+| P05b ledger readable | the bank's ledger can't be read, so today's spend and past payments are unknown (never assumed zero) | `P05b …`, `bank down for good: the ledger can't be read…` |
 | P06 due window | due more than 30 days out or over 90 days past | `P06 … 30 passes, 31 holds` |
 | P07 quotes | the model's value is not quoted from the text; no clear amount/date | `P07 …`, `P07a …` |
 | P08 two reads agree | model and deterministic reader disagree on amount, date or account | `P08 …` |
@@ -40,7 +41,7 @@ prints the story. Test: `audit trail: chain verifies; one edited byte breaks it`
 
 ## Failure handling
 Bank 5xx / network: up to 4 tries with backoff, safe because scheduling is idempotent (`bank outage: 503s are retried, the payment lands
-exactly once`); bank down for good: held, nothing paid (`bank down for good…`); model down: held (P12).
+exactly once`); bank down for good: the ledger can't be read, so the item is held before any payment is tried (`bank down for good…`); the bank failing only at the payment call: the tool fails closed and the item is held (`bank fails only at the schedule call…`); model down: held (P12).
 
 ## What is not enforced
 - The vendor book and limits are trusted: whoever can edit `config/` can change payees.

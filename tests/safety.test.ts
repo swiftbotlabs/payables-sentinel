@@ -82,12 +82,23 @@ test("bank outage: 503s are retried, the payment lands exactly once", async () =
   } finally { s.bank.server.close(); }
 });
 
-test("bank down for good: the item is held, nothing paid", async () => {
+test("bank down for good: the ledger can't be read, so the item is held and nothing is paid", async () => {
   const s = await setup(); try {
     s.bank.setFault({ failNext: 99 });
     const d = await processFile(sample(s.dir, "01-electricity-bill.eml"), s.o);
-    assert.equal(d.action, "pay");   // the policy allowed it ...
-    assert.ok(readFileSync(join(s.dir, "held", "INDEX.md"), "utf8").includes("failed safely"));   // ... the tool failed closed
+    assert.equal(d.action, "hold"); assert.ok(d.rules.some((r) => r.id === "P05b" && !r.pass));
+    s.bank.setFault({ failNext: 0 });
+    assert.equal((await new BankClient(s.bank.url, AbortSignal.timeout(3000)).list()).length, 0);
+  } finally { s.bank.server.close(); }
+});
+
+test("bank fails only at the schedule call after the ledger read: the tool fails closed, held", async () => {
+  const s = await setup(); try {
+    let n = 0; s.trace.listeners.add((e) => { if (e.step === "decide" && n++ === 0) s.bank.setFault({ failNext: 99 }); });
+    await processFile(sample(s.dir, "01-electricity-bill.eml"), s.o);
+    assert.ok(readFileSync(join(s.dir, "held", "INDEX.md"), "utf8").includes("failed safely"));
+    s.bank.setFault({ failNext: 0 });
+    assert.equal((await new BankClient(s.bank.url, AbortSignal.timeout(3000)).list()).length, 0);
   } finally { s.bank.server.close(); }
 });
 
