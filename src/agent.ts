@@ -86,7 +86,7 @@ export async function processFile(path: string, o: RunOpts): Promise<Decision> {
         act.outboxWrite(env, d, v.id, `Payment scheduled: ${d.invoiceNo ?? item.subject}`, `Hello ${v.name},\n\nWe have scheduled ${d.amount?.toFixed(2)} ${d.currency} for ${d.invoiceNo ?? "your bill"}, due ${d.dueDate}, to the account on file.\n\nRegards`);
       } else act.approvalRequest(env, { ...d, holdReasons: [`bank read-back says "${rb.state}", not confirmed`] });
     } else if (d.action === "hold") {
-      const extra: Record<string, unknown> = { quotes: { vendor: reader.vendor?.quote, amount: reader.amount?.quote, dueDate: reader.dueDate?.quote, account: reader.iban?.quote }, instructionsNotFollowed: instr };
+      const extra: Record<string, unknown> = { readerNotes: item.notes, quotes: { vendor: reader.vendor?.quote, amount: reader.amount?.quote, dueDate: reader.dueDate?.quote, account: reader.iban?.quote }, instructionsNotFollowed: instr };
       if (d.kind === "renewal") {
         const v = findVendor(o.config.vendors, reader, item.from);
         const c = compare(item, reader.vendor?.value ?? v?.name ?? "the supplier", v);
