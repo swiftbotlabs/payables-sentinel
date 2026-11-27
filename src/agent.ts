@@ -110,7 +110,7 @@ export async function processFile(path: string, o: RunOpts): Promise<Decision> {
 }
 
 /** Process every file in inbox/ not processed before (oldest name first); with `watch`, keep going as files land. */
-export async function run(o: RunOpts & { watchMode?: boolean; idleExitMs?: number }): Promise<void> {
+export async function run(o: RunOpts & { watchMode?: boolean; idleExitMs?: number; itemGapMs?: number }): Promise<void> {
   mkdirSync(o.inbox, { recursive: true });
   const doneFile = join(o.dir, "processed.json");
   const done = new Set<string>(existsSync(doneFile) ? JSON.parse(readFileSync(doneFile, "utf8")) : []);
@@ -127,6 +127,7 @@ export async function run(o: RunOpts & { watchMode?: boolean; idleExitMs?: numbe
         try { const d = await processFile(join(o.inbox, f), o); counts[d.action] = (counts[d.action] ?? 0) + 1; }
         catch (e) { if (!o.kill.killed) throw e; }
         done.add(f); writeFileSync(doneFile, JSON.stringify([...done])); lastWork = Date.now();
+        if (o.itemGapMs && !o.kill.killed) await new Promise((ok) => setTimeout(ok, o.itemGapMs));   // demo pacing only, so a viewer can follow
       }
       if (o.kill.killed || !o.watchMode || (o.idleExitMs && Date.now() - lastWork > o.idleExitMs)) break;
       await new Promise((ok) => { const w = watch(o.inbox, () => { w.close(); ok(null); }); setTimeout(() => { w.close(); ok(null); }, 1000); });

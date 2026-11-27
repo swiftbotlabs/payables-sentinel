@@ -31,7 +31,7 @@ async function session(dir: string, live: boolean, monitorPort: number, bankOpts
   process.on("SIGINT", () => { void kill.kill("Ctrl-C"); });
   if (process.stdin.isTTY) { process.stdin.setRawMode(true); process.stdin.on("data", (b) => { const k = b.toString(); if (k === "k" || k === "K") void kill.kill("k key"); if (k === "\u0003") void kill.kill("Ctrl-C"); }); }
   trace.listeners.add((e) => { if (["decide", "verify", "kill", "injection", "retry", "run-start", "run-end"].includes(e.step)) console.log(`${e.ts.slice(11, 19)} ${e.itemId ? "[" + e.itemId + "] " : ""}${e.step}${e.decision ? " " + (e.decision as any).action : ""}${e.output ? " " + JSON.stringify(e.output).slice(0, 160) : ""}`); });
-  return { bank, trace, kill, monitor, close: () => { bank.server.close(); monitor?.close(); if (process.stdin.isTTY) process.stdin.setRawMode(false); process.stdin.pause(); } };
+  return { bank, trace, kill, monitor, close: () => { bank.server.closeAllConnections(); bank.server.close(); monitor?.closeAllConnections(); monitor?.close(); if (process.stdin.isTTY) process.stdin.setRawMode(false); process.stdin.pause(); } };
 }
 
 async function main() {
@@ -69,11 +69,11 @@ async function main() {
       };
       void drop();
     }
-    await run({ ...o, watchMode: cmd === "demo" || flag("--watch"), idleExitMs: cmd === "demo" ? Number(opt("--idle-exit", flag("--kill-demo") ? "60000" : "15000")) : undefined });
+    await run({ ...o, itemGapMs: Number(opt("--item-gap", "0")), watchMode: cmd === "demo" || flag("--watch"), idleExitMs: cmd === "demo" ? Number(opt("--idle-exit", flag("--kill-demo") ? "60000" : "15000")) : undefined });
     if (flag("--hold-open")) { console.log("Run finished; monitor stays open (Ctrl-C to quit)."); await new Promise((ok) => setTimeout(ok, Number(opt("--hold-open")))); }
     const v = verifyTrace(s.trace.file);
     console.log(`\nTrace ${relative(process.cwd(), s.trace.file)}: ${v.ok ? "chain OK" : "BROKEN at " + v.brokenAt}, ${v.events} events. Replay: npm run replay -- ${relative(process.cwd(), s.trace.file)}`);
-    s.close(); return;
+    s.close(); setTimeout(() => process.exit(0), 100).unref(); return;
   }
   if (cmd === "kill") {
     const dir = resolve(opt("--dir", "") || latestRun());

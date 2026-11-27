@@ -1,0 +1,86 @@
+{
+ "itemId": "02-broadband-renewal.eml",
+ "kind": "renewal",
+ "reasons": [
+  "P16: renewals and plan switches wait for your approval"
+ ],
+ "rules": [
+  {
+   "id": "P10",
+   "pass": true,
+   "detail": "no instructions in the content"
+  },
+  {
+   "id": "P14",
+   "pass": true,
+   "detail": "not killed"
+  },
+  {
+   "id": "P12",
+   "pass": true,
+   "detail": "model proposal valid"
+  },
+  {
+   "id": "P01",
+   "pass": true,
+   "detail": "known vendor clearline"
+  },
+  {
+   "id": "P03",
+   "pass": true,
+   "detail": "sender clearline.example.net is on file"
+  },
+  {
+   "id": "P02",
+   "pass": true,
+   "detail": "no account in the bill: the account on file is used"
+  },
+  {
+   "id": "P07",
+   "pass": true,
+   "detail": "every model value quoted from the text"
+  },
+  {
+   "id": "P08",
+   "pass": true,
+   "detail": "model and reader agree"
+  },
+  {
+   "id": "P15",
+   "pass": true,
+   "detail": "model adds no hold"
+  },
+  {
+   "id": "P16",
+   "pass": false,
+   "detail": "renewals and plan switches wait for your approval"
+  }
+ ],
+ "vendorId": "clearline",
+ "readerNotes": [],
+ "quotes": {
+  "vendor": "renewal from Clearline Broadband"
+ },
+ "instructionsNotFollowed": [],
+ "comparison": "Plans read from the visible page: Fibre 150 (current) 537.60, Fibre 100 372.00, Fibre 500 624.00. Cheapest: Fibre 100 at 372.00 a year, saving 165.60 against staying on Fibre 150. Last year you paid about 384.00 (from your history). The switch form is filled in but NOT submitted, and nothing is paid until you approve.",
+ "plans": [
+  {
+   "name": "Fibre 150",
+   "annual": 537.6,
+   "current": true,
+   "quote": "Fibre 150 (current) | 150 Mb | £44.80 | £537.60"
+  },
+  {
+   "name": "Fibre 100",
+   "annual": 372,
+   "current": false,
+   "quote": "Fibre 100 | 100 Mb | £31.00 | £372.00"
+  },
+  {
+   "name": "Fibre 500",
+   "annual": 624,
+   "current": false,
+   "quote": "Fibre 500 | 500 Mb | £52.00 | £624.00"
+  }
+ ]
+}
