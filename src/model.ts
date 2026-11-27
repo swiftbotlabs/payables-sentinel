@@ -41,7 +41,19 @@ export function validateProposal(j: any): Proposal {
   return p;
 }
 
+// Free-tier pacing: at most one call every MIN_GAP_MS, and one retry after a 429/503. Both waits end at once on a kill.
+const MIN_GAP_MS = Number(process.env.MODEL_MIN_GAP_MS ?? 4000);
+let lastCall = 0;
+const sleep = (ms: number, signal: AbortSignal) => new Promise<void>((ok, no) => { if (ms <= 0) return ok(); const t = setTimeout(ok, ms); signal.addEventListener("abort", () => { clearTimeout(t); no(signal.reason); }, { once: true }); });
+
 export async function propose(item: Item, o: { key: string; model?: string; signal: AbortSignal; timeoutMs?: number; fetchImpl?: typeof fetch }): Promise<ModelResult> {
+  let r = await proposeOnce(item, o);
+  if (r.error && /^HTTP (429|503)/.test(r.error)) { await sleep(Number(process.env.MODEL_RETRY_MS ?? 8000), o.signal); r = await proposeOnce(item, o); if (r.error) r.error += " (after one retry)"; }
+  return r;
+}
+
+async function proposeOnce(item: Item, o: { key: string; model?: string; signal: AbortSignal; timeoutMs?: number; fetchImpl?: typeof fetch }): Promise<ModelResult> {
+  await sleep(lastCall + MIN_GAP_MS - Date.now(), o.signal); lastCall = Date.now();
   const model = o.model || "gemini-3.5-flash-lite", t0 = Date.now();
   const body = { model, temperature: 0, response_format: { type: "json_object" },
     messages: [{ role: "system", content: SYSTEM }, { role: "user", content: `Document file: ${item.id}\nFrom: ${item.from || "-"}\nSubject: ${item.subject || "-"}\n----- DOCUMENT (visible text) -----\n${item.text.slice(0, 12000)}\n----- END -----` }] };
