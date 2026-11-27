@@ -41,7 +41,7 @@ export function startMonitor(trace: Trace, port: number, onStop: () => void, his
   trace.listeners.add((e) => { past.push(e); for (const c of clients) c.write(`data: ${JSON.stringify(e)}\n\n`); });
   const server = createServer((req, res) => {
     if (req.url === "/" ) { res.writeHead(200, { "content-type": "text/html; charset=utf-8", "content-security-policy": "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'" }); return res.end(PAGE); }
-    if (req.url === "/events") { res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-cache", connection: "keep-alive" }); for (const e of past) res.write(`data: ${JSON.stringify(e)}\n\n`); clients.add(res); req.on("close", () => clients.delete(res)); return; }
+    if (req.url === "/events") { res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-cache", connection: "keep-alive" }); res.write(": connected\n\n"); for (const e of past) res.write(`data: ${JSON.stringify(e)}\n\n`); clients.add(res); req.on("close", () => clients.delete(res)); return; }
     if (req.url === "/stop" && req.method === "POST") { onStop(); res.writeHead(202); return res.end("stopping"); }
     res.writeHead(404); res.end();
   });

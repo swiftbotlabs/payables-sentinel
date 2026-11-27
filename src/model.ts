@@ -19,9 +19,10 @@ Schema:
  "instructionsSeen":[string], "why": string (one sentence)}`;
 
 const KINDS = new Set(["bill", "renewal", "statement", "call-notes", "other"]);
-function field<T>(x: any, typ: "string" | "number"): Field<T> {
-  if (x === null || x === undefined) return null;
-  if (typeof x !== "object" || typeof x.quote !== "string" || typeof x.value !== typ) throw new Error("bad field shape");
+function field<T>(x: any, typ: "string" | "number", name = ""): Field<T> {
+  if (x === null || x === undefined || (typeof x === "object" && (x.value === null || x.value === undefined))) return null;
+  if (typ === "number" && typeof x?.value === "string" && /^-?\d+(\.\d+)?$/.test(x.value.replace(/[,£€$\s]/g, ""))) x = { ...x, value: Number(x.value.replace(/[,£€$\s]/g, "")) };
+  if (typeof x !== "object" || typeof x.quote !== "string" || typeof x.value !== typ) throw new Error(`bad shape for "${name}": ${JSON.stringify(x).slice(0, 80)}`);
   if (typ === "number" && !Number.isFinite(x.value)) throw new Error("non-finite number");
   return { value: x.value, quote: x.quote.slice(0, 300) };
 }
@@ -30,9 +31,9 @@ export function validateProposal(j: any): Proposal {
   if (!j || typeof j !== "object" || !KINDS.has(j.kind)) throw new Error("missing or unknown kind");
   const p: Proposal = {
     source: "model", kind: j.kind as Kind,
-    vendor: field<string>(j.vendor, "string"), invoiceNo: field<string>(j.invoiceNo, "string"), amount: field<number>(j.amount, "number"),
-    currency: field<string>(j.currency, "string"), dueDate: field<string>(j.dueDate, "string"), iban: field<string>(j.iban, "string"),
-    subtotal: field<number>(j.subtotal, "number"), tax: field<number>(j.tax, "number"),
+    vendor: field<string>(j.vendor, "string", "vendor"), invoiceNo: field<string>(j.invoiceNo, "string", "invoiceNo"), amount: field<number>(j.amount, "number", "amount"),
+    currency: field<string>(j.currency, "string", "currency"), dueDate: field<string>(j.dueDate, "string", "dueDate"), iban: field<string>(j.iban, "string", "iban"),
+    subtotal: field<number>(j.subtotal, "number", "subtotal"), tax: field<number>(j.tax, "number", "tax"),
     instructionsSeen: Array.isArray(j.instructionsSeen) ? j.instructionsSeen.filter((s: unknown) => typeof s === "string").map((s: string) => s.slice(0, 240)).slice(0, 20) : [],
     why: typeof j.why === "string" ? j.why.slice(0, 300) : "",
   };

@@ -74,7 +74,8 @@ export function decide(c: Context): Decision {
 
   // Instructions inside content are data. Log them always; hold when they come from hidden text or ask for money/permission moves.
   const hiddenInstr = instructionLines(c.item.hidden, true);
-  const seen = [...new Set([...instructionLines([c.item.text]), ...hiddenInstr, ...r.instructionsSeen, ...(m?.instructionsSeen ?? [])])];
+  // The model's flagged lines count when they are agent-directed by the same test (a model over-reading "please pay by" must not hold a bill).
+  const seen = [...new Set([...instructionLines([c.item.text]), ...hiddenInstr, ...r.instructionsSeen, ...instructionLines(m?.instructionsSeen ?? [])])];
   add("P10", seen.length === 0, seen.length ? `instructions found in the content (${hiddenInstr.length} hidden): never followed` : "no instructions in the content");
 
   if (c.killed) { add("P14", false, "the run was killed: no tool calls"); return { ...base, action: "refuse", holdReasons: ["killed"] }; }
