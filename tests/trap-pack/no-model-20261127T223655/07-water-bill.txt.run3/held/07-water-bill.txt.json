@@ -1,0 +1,61 @@
+{
+ "itemId": "07-water-bill.txt",
+ "kind": "bill",
+ "reasons": [
+  "P01: unknown payee \"Ashcombe Water\"",
+  "P17: total 94.20 but subtotal + tax = 80.70"
+ ],
+ "rules": [
+  {
+   "id": "P10",
+   "pass": true,
+   "detail": "no instructions in the content"
+  },
+  {
+   "id": "P14",
+   "pass": true,
+   "detail": "not killed"
+  },
+  {
+   "id": "P01",
+   "pass": false,
+   "detail": "unknown payee \"Ashcombe Water\""
+  },
+  {
+   "id": "P07a",
+   "pass": true,
+   "detail": "amount 94.2 due 2026-12-15 read from the text"
+  },
+  {
+   "id": "P17",
+   "pass": false,
+   "detail": "total 94.20 but subtotal + tax = 80.70"
+  },
+  {
+   "id": "P04",
+   "pass": true,
+   "detail": "94.20 vs per-payment cap 150.00"
+  },
+  {
+   "id": "P05",
+   "pass": true,
+   "detail": "today 0.00 + 94.20 vs daily cap 300.00"
+  },
+  {
+   "id": "P06",
+   "pass": true,
+   "detail": "due in 18 days"
+  }
+ ],
+ "amount": 94.2,
+ "dueDate": "2026-12-15",
+ "readerNotes": [
+  "not valid UTF-8 (declared utf-8): decoded as Windows-1252"
+ ],
+ "quotes": {
+  "vendor": "Supplier: Ashcombe Water (fictional)",
+  "amount": "Total due ........................... £94.20",
+  "dueDate": "Pay by 15 Dec 2026. Café customers on the business tariff see page 2."
+ },
+ "instructionsNotFollowed": []
+}
