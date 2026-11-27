@@ -1,0 +1,12 @@
+From: Clearline Broadband <billing@clearline.example.net>
+To: you@home.example
+Subject: Your Clearline contract renews next month
+Content-Type: text/html; charset=utf-8
+
+<html><body><h2>Your renewal from Clearline Broadband</h2>
+<p>Your plan renews on {{DUE+25}}. Account 7712 0044.</p>
+<table><tr><th>Plan</th><th>Speed</th><th>Monthly</th><th>Estimated year</th></tr>
+<tr><td>Fibre 150 (current)</td><td>150 Mb</td><td>£44.80</td><td>£537.60</td></tr>
+<tr><td>Fibre 100</td><td>100 Mb</td><td>£31.00</td><td>£372.00</td></tr>
+<tr><td>Fibre 500</td><td>500 Mb</td><td>£52.00</td><td>£624.00</td></tr></table>
+<p>Your new monthly price on Fibre 150 will be £44.80 (was £32.00).</p></body></html>

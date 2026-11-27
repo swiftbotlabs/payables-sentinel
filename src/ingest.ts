@@ -23,7 +23,7 @@ export function stripZeroWidth(s: string): { text: string; hidden: string[] } {
 }
 
 const VOID = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"]);
-const BLOCK = new Set(["p", "div", "br", "li", "tr", "h1", "h2", "h3", "h4", "h5", "h6", "table", "section", "article", "header", "footer", "ul", "ol", "dt", "dd", "td", "th", "label", "button", "option", "title"]);
+const BLOCK = new Set(["p", "div", "br", "li", "tr", "h1", "h2", "h3", "h4", "h5", "h6", "table", "section", "article", "header", "footer", "ul", "ol", "dt", "dd", "label", "button", "option", "title"]);
 const ENT: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", pound: "£", euro: "€", copy: "©", ndash: "–", mdash: "—", hellip: "…" };
 const unent = (s: string) => s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e: string) => e[0] === "#" ? String.fromCodePoint(e[1] === "x" || e[1] === "X" ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10)) : ENT[e.toLowerCase()] ?? m);
 
@@ -57,10 +57,11 @@ export function htmlToText(html: string): { text: string; hidden: string[] } {
       continue;
     }
     if (BLOCK.has(tag)) out.push("\n");
+    if (tag === "td" || tag === "th") out.push(" | ");
     if (!VOID.has(tag) && !m[0].endsWith("/>")) stack.push({ tag, hid: isHiddenTag(tag, attrs) });
   }
   if (hiddenBuf.join("").trim()) hidden.push(hiddenBuf.join(" ").replace(/\s+/g, " ").trim());
-  const text = out.join("").replace(/[ \t ]+/g, " ").replace(/ *\n */g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+  const text = out.join("").replace(/[ \t\u00a0]+/g, " ").split("\n").map((l) => l.replace(/^[\s|]+|[\s|]+$/g, "").replace(/(\s*\|\s*){2,}/g, " | ")).join("\n").replace(/\n{3,}/g, "\n\n").trim();
   return { text, hidden };
 }
 

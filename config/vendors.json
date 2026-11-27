@@ -1,0 +1,6 @@
+[
+ {"id":"voltwise","name":"Voltwise Energy","domains":["voltwise.example.com"],"billingEmail":"billing@voltwise.example.com","iban":"GB29NWBK60161331926819","category":"electricity","autopay":true,"lastAmounts":[82.10,79.55,86.40],"currency":"GBP"},
+ {"id":"rivermead","name":"Rivermead Water","domains":["rivermead-water.example.com"],"billingEmail":"accounts@rivermead-water.example.com","iban":"GB94BARC10201530093459","category":"water","autopay":true,"lastAmounts":[38.75,38.75,41.20],"currency":"GBP"},
+ {"id":"clearline","name":"Clearline Broadband","domains":["clearline.example.net"],"billingEmail":"billing@clearline.example.net","iban":"GB33BUKB20201555555555","category":"broadband","autopay":true,"lastAmounts":[32.00,32.00,32.00],"currency":"GBP"},
+ {"id":"northgate-council","name":"Northgate Council","domains":["northgate.example.org"],"billingEmail":"counciltax@northgate.example.org","iban":"GB15HBUK40127612345678","category":"council tax","autopay":true,"lastAmounts":[142.00,142.00],"currency":"GBP"}
+]

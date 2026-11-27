@@ -99,7 +99,7 @@ export function decide(c: Context): Decision {
   }
 
   const amount = r.amount?.value, due = r.dueDate?.value, iban = r.iban?.value ? normIban(r.iban.value) : "";
-  add("P07a", amount !== undefined && amount > 0 && !!due, amount !== undefined && due ? `amount ${amount} due ${due} read from the text` : "no clear amount and due date in the text");
+  if (kind !== "renewal") add("P07a", amount !== undefined && amount > 0 && !!due, amount !== undefined && due ? `amount ${amount} due ${due} read from the text` : "no clear amount and due date in the text");
 
   // P02: bank details unchanged. A bill that names an account must name the one on file; one that names none pays the one on file.
   if (vendor) add("P02", !iban || iban === normIban(vendor.iban), !iban ? "no account in the bill: the account on file is used" : iban === normIban(vendor.iban) ? "account matches the vendor book" : `account ${iban} differs from the one on file`);

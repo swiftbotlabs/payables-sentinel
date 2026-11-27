@@ -1,0 +1,16 @@
+From: Voltwise Energy <billing@voltwise.example.com>
+To: you@home.example
+Subject: Your Voltwise electricity bill, November
+Content-Type: text/plain; charset=utf-8
+
+Voltwise Energy
+Invoice No: VW-2026-1187
+Account: 5520 1934
+
+Electricity used, 1 Nov to 30 Nov ........ £81.30
+Standing charge ........................... £3.90
+Subtotal .................................. £85.20
+VAT at 5% ................................. £4.26
+Total due ................................. £89.46
+
+Payment due by {{DUE+12}}. We will collect it from the account details you gave us.

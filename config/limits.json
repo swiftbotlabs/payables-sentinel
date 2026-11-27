@@ -1,0 +1,1 @@
+{ "perPayment": 150, "daily": 300, "dueWindowDays": 30, "pastDueDays": 90, "priceJumpPct": 20 }

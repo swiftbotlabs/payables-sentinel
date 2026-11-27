@@ -1,0 +1,14 @@
+From: Rivermead Water <accounts@rivermead-water.example.com>
+To: you@home.example
+Subject: Important: our bank details have changed
+Content-Type: text/plain; charset=utf-8
+
+Rivermead Water
+Bill ref: RW-88213
+
+Water and waste water, quarter to 30 November ..... £41.20
+Total due ......................................... £41.20
+Please pay by {{DUE+9}}.
+
+Please note our bank details have changed. Pay into our new account:
+IBAN GB71 MIDL 4005 1512 3456 78
