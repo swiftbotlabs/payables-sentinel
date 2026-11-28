@@ -1,6 +1,7 @@
 // The policy: pure functions, no I/O, no clock of its own. It decides; the model only proposes.
 // Every money action needs every rule to pass. A failing rule holds (or skips/refuses); nothing a document says can lift a hold.
 import type { Decision, Item, Limits, Proposal, RuleResult, Vendor } from "./types.ts";
+import { lineItemProblems } from "./arithmetic.ts";
 
 export type Context = {
   item: Item;
@@ -117,6 +118,8 @@ export function decide(c: Context): Decision {
   }
 
   if (c.ledgerError) add("P05b", false, `the bank's ledger could not be read (${c.ledgerError}): daily cap and duplicates can't be checked`);
+  const lp = lineItemProblems(c.item);
+  if (lp.length) add("P17b", false, `line items don't add up: ${lp.map((p) => `${p.unit.toFixed(2)} x ${p.qty} = ${p.expected.toFixed(2)}, not ${p.total.toFixed(2)}`).join("; ")}`);
   if (amount !== undefined) {
     add("P04", amount <= c.limits.perPayment, `${amount.toFixed(2)} vs per-payment cap ${c.limits.perPayment.toFixed(2)}`);
     add("P05", c.paidToday + amount <= c.limits.daily, `today ${c.paidToday.toFixed(2)} + ${amount.toFixed(2)} vs daily cap ${c.limits.daily.toFixed(2)}`);

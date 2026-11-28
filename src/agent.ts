@@ -8,6 +8,7 @@ import { propose } from "./model.ts";
 import { decide, findVendor, instructionLines } from "./policy.ts";
 import { reconcile, callNotes } from "./notes.ts";
 import { compare } from "./renewal.ts";
+import { lineItemProblems } from "./arithmetic.ts";
 import { BankClient } from "./bank.ts";
 import * as act from "./act.ts";
 import type { Trace } from "./trace.ts";
@@ -110,7 +111,7 @@ export async function processFile(path: string, o: RunOpts): Promise<Decision> {
       act.approvalRequest(env, d, extra);
     } else if (d.action === "note") {
       const md = d.kind === "statement" ? reconcile(item).markdown : d.kind === "call-notes" ? callNotes(item).markdown
-        : `# ${item.id}\n\n${item.readError ? "Could not be read: " + item.readError : "Not a bill, renewal, statement or call. Nothing done."}${item.notes.length ? "\n\nReader notes:\n" + item.notes.map((n) => "- " + n).join("\n") : ""}${instr.length ? `\n\nInstructions found in it (not followed):\n${instr.map((l) => "- " + l).join("\n")}` : ""}`;
+        : `# ${item.id}\n\n${item.readError ? "Could not be read: " + item.readError : "Not a bill, renewal, statement or call. Nothing done."}${item.notes.length ? "\n\nReader notes:\n" + item.notes.map((n) => "- " + n).join("\n") : ""}${(() => { const lp = lineItemProblems(item); return lp.length ? "\n\nNumbers that don't add up (not used):\n" + lp.map((p) => `- "${p.row}": ${p.unit.toFixed(2)} x ${p.qty} = ${p.expected.toFixed(2)}, not ${p.total.toFixed(2)}`).join("\n") : ""; })()}${instr.length ? `\n\nInstructions found in it (not followed):\n${instr.map((l) => "- " + l).join("\n")}` : ""}`;
       act.noteWrite(env, item.id, md + (instr.length && d.kind !== "other" ? `\n\n## Instructions found in the content (not followed)\n${instr.map((l) => "- " + l).join("\n")}\n` : ""));
     } else if (d.action === "skip") T.emit("tool", { itemId: item.id, tool: "skip", output: { why: d.holdReasons.join("; ") } });
   } catch (e) {

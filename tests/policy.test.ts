@@ -81,3 +81,7 @@ test("P05b bank ledger unreadable: hold (never assume nothing was paid today)", 
   assert.ok(failed(ctx(bill(), { ledgerError: "bank unavailable after 4 tries" })).includes("P05b"));
   assert.equal(decide(ctx(bill(), { ledgerError: "x" })).action, "hold");
 });
+test("P17b line items: unit price x quantity must equal the line total", () => {
+  const ok = bill({ extra: "Item | Unit price | Qty | Total\nPaper | £18.40 | 3 | £55.20" }), bad = bill({ extra: "Item | Unit price | Qty | Total\nPaper | £18.40 | 3 | £48.20" });
+  assert.ok(!failed(ctx(ok)).includes("P17b")); assert.ok(failed(ctx(bad)).includes("P17b"));
+});
