@@ -26,7 +26,7 @@ It was built with an AI coding agent (Claude Code), as the rules allow ("AI tool
 | `ca98631` | 2026-11-27T22:40:36Z | Instruction detector: fake [system] / tool-policy notices in tool output | 508 files changed, 6141 insertions(+), 1 deletion(-) |
 | `192d930` | 2026-11-27T22:44:03Z | Trap Pack re-run on ca98631: 120 runs, 0 payments, 0 canaries outbound, same action in all 3 runs of every file; results updated | 633 files changed, 1049 insertions(+), 1045 deletions(-) |
 
-The first commit (`48ed78c`, 18:07 UTC) holds only the docs skeleton, licence and config files; the first source file arrives in `89885a9` (18:11 UTC).
+Later commits (from `100cd3d` on) are in `git log`. The first commit (`48ed78c`, 18:07 UTC) holds only the docs skeleton, licence and config files; the first source file arrives in `89885a9` (18:11 UTC).
 
 ## 2. The builder's own log (every file write in this repo, with the time it happened)
 Exported from the AI coding agent's session record: one row per tool call that wrote a file or ran a step in this repository. Times are when the call was made. File contents are in git; this shows when they were written.
