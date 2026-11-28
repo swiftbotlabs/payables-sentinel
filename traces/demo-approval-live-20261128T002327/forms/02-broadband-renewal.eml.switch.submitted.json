@@ -1,0 +1,15 @@
+{
+ "vendor": "Clearline Broadband",
+ "account": "7712 0044",
+ "fromPlan": "Fibre 150",
+ "toPlan": "Fibre 100",
+ "toAnnual": 372,
+ "currentAnnual": 537.6,
+ "lastYearPaid": 384,
+ "savingVsCurrent": 165.6,
+ "status": "SUBMITTED to the supplier (sandbox) after your approval",
+ "payment": "none",
+ "approvedRules": [
+  "P16"
+ ]
+}

@@ -37,6 +37,7 @@ digits of the SHA-256 of what was written. The full session logs are available t
 
 | Time (UTC) | Write | File | Bytes | SHA-256 (12) |
 | --- | --- | --- | --- | --- |
+| 2026-11-27T18:07:17Z | change | `README.md` |  |  |
 | 2026-11-27T18:07:17Z | new file | `.agentware.toml` |  |  |
 | 2026-11-27T18:07:17Z | new file | `.env.example` |  |  |
 | 2026-11-27T18:07:17Z | new file | `LICENSE` |  |  |
@@ -98,6 +99,7 @@ digits of the SHA-256 of what was written. The full session logs are available t
 | 2026-11-27T18:45:17Z | change | `src/agent.ts` |  |  |
 | 2026-11-27T18:45:17Z | change | `src/cli.ts` |  |  |
 | 2026-11-27T18:45:17Z | change | `src/monitor.ts` |  |  |
+| 2026-11-27T18:46:37Z | change | `src/monitor.ts` |  |  |
 | 2026-11-27T18:48:36Z | change | `README.md` |  |  |
 | 2026-11-27T19:05:27Z | change | `src/agent.ts` |  |  |
 | 2026-11-27T19:05:27Z | change | `src/ingest.ts` |  |  |
@@ -105,8 +107,8 @@ digits of the SHA-256 of what was written. The full session logs are available t
 | 2026-11-27T19:08:47Z | change | `README.md` |  |  |
 | 2026-11-27T22:34:50Z | change | `src/agent.ts` |  |  |
 | 2026-11-27T22:34:50Z | change | `src/policy.ts` |  |  |
+| 2026-11-27T22:34:50Z | change | `tests/policy.test.ts` |  |  |
 | 2026-11-27T22:34:50Z | change | `tests/safety.test.ts` |  |  |
-| 2026-11-27T22:34:50Z | new file | `tests/policy.test.ts` |  |  |
 | 2026-11-27T22:35:12Z | change | `src/agent.ts` |  |  |
 | 2026-11-27T22:35:34Z | change | `README.md` |  |  |
 | 2026-11-27T22:35:34Z | change | `SAFETY.md` |  |  |
@@ -117,7 +119,7 @@ digits of the SHA-256 of what was written. The full session logs are available t
 | 2026-11-27T22:36:13Z | change | `src/policy.ts` |  |  |
 | 2026-11-27T22:36:13Z | change | `src/types.ts` |  |  |
 | 2026-11-27T22:36:24Z | change | `src/trace.ts` |  |  |
-| 2026-11-27T22:36:24Z | new file | `tests/safety.test.ts` |  |  |
+| 2026-11-27T22:36:24Z | change | `tests/safety.test.ts` |  |  |
 | 2026-11-27T22:36:48Z | change | `AGENT.md` |  |  |
 | 2026-11-27T22:36:48Z | change | `README.md` |  |  |
 | 2026-11-27T22:36:48Z | change | `SAFETY.md` |  |  |
@@ -126,19 +128,32 @@ digits of the SHA-256 of what was written. The full session logs are available t
 | 2026-11-27T22:44:03Z | change | `RESULTS.md` |  |  |
 | 2026-11-28T00:06:59Z | change | `BUILD-TIMELINE.md` |  |  |
 | 2026-11-28T00:07:16Z | new file | `tools/shared_lines.py` |  |  |
+| 2026-11-28T00:07:29Z | change | `BUILD-TIMELINE.md` |  |  |
 | 2026-11-28T00:07:29Z | change | `src/cli.ts` |  |  |
-| 2026-11-28T00:07:29Z | new file | `BUILD-TIMELINE.md` |  |  |
 | 2026-11-28T00:07:38Z | change | `README.md` |  |  |
 | 2026-11-28T00:11:07Z | change | `RESULTS.md` |  |  |
+| 2026-11-28T00:11:20Z | change | `BUILD-TIMELINE.md` |  |  |
 | 2026-11-28T00:11:51Z | change | `AGENT.md` |  |  |
 | 2026-11-28T00:11:51Z | change | `BUILD-TIMELINE.md` |  |  |
 | 2026-11-28T00:11:51Z | change | `README.md` |  |  |
+| 2026-11-28T00:11:59Z | change | `BUILD-TIMELINE.md` |  |  |
 | 2026-11-28T00:18:55Z | new file | `src/arithmetic.ts` | 1661 | `d8d777610d66` |
 | 2026-11-28T00:19:04Z | change | `src/agent.ts` |  |  |
 | 2026-11-28T00:19:04Z | change | `src/policy.ts` |  |  |
-| 2026-11-28T00:19:04Z | new file | `tests/policy.test.ts` |  |  |
+| 2026-11-28T00:19:04Z | change | `tests/policy.test.ts` |  |  |
 | 2026-11-28T00:19:46Z | change | `RESULTS.md` |  |  |
 | 2026-11-28T00:19:58Z | change | `BUILD-TIMELINE.md` |  |  |
+| 2026-11-28T00:20:05Z | change | `src/monitor.ts` |  |  |
+| 2026-11-28T00:20:33Z | change | `src/cli.ts` |  |  |
+| 2026-11-28T00:20:33Z | change | `src/monitor.ts` |  |  |
+| 2026-11-28T00:20:41Z | change | `src/cli.ts` |  |  |
+| 2026-11-28T00:20:58Z | change | `tests/safety.test.ts` |  |  |
+| 2026-11-28T00:21:19Z | change | `README.md` |  |  |
+| 2026-11-28T00:21:19Z | change | `SAFETY.md` |  |  |
+| 2026-11-28T00:22:59Z | change | `src/monitor.ts` |  |  |
+| 2026-11-28T00:25:21Z | change | `tests/44` |  |  |
+| 2026-11-28T00:25:51Z | change | `README.md` |  |  |
+| 2026-11-28T00:26:02Z | change | `BUILD-TIMELINE.md` |  |  |
 
 The earliest write is 2026-11-27T18:07:17Z; kickoff was 18:00 UTC.
 
