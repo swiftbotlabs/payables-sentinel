@@ -22,7 +22,8 @@ All four safety items are enforced in code, not in the prompt. Every claim names
 | P15 stricter wins | the model can add a hold, never lift one | `P15 …` |
 | P16 switch needs approval | any renewal / plan switch, whatever the saving | `P16 …`, `renewal: … NOT submitted, held` |
 | P17 numbers add up | subtotal + tax ≠ total | `P17 …` |
-Each rule has a passing input and a planted input that must trip it.
+| P17b line items add up | unit price x quantity ≠ the line total | `P17b line items…` |
+The routine bill passes every rule (`routine bill from a known vendor pays`), and each rule has a planted input that must trip it.
 
 **Approvals** (`npm run approve`): a person can release only P04, P05, P10b, P11 and P16, for one named item; P01 (unknown payee), P02
 (changed account), P03, P05b, P06-P08, P12 and P17 can never be approved, only fixed at the source. A renewal approval submits the switch
