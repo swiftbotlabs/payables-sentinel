@@ -167,8 +167,9 @@ session logs are available to the organisers on request.
 | 2026-11-28T00:26:02Z | change | `BUILD-TIMELINE.md` | `ef2eb25` | `1bcaa2a4f557` | 13100 |
 | 2026-11-28T00:31:02Z | change | `src/monitor.ts` | `0a67d1f` | `7eb5107442c6` | 11111 |
 | 2026-11-28T00:35:38Z | change | `tests/trap-pack/RESULTS.md` | `dde0f17` | `5b558d94f26d` | 7379 |
+| 2026-11-28T00:36:47Z | change | `SAFETY.md` | `4921d4d` | `f2c242a6a5f8` | 5064 |
 
-118 writes, from 2026-11-27T18:07:17Z to 2026-11-28T00:35:38Z; kickoff was 18:00 UTC.
+119 writes, from 2026-11-27T18:07:17Z to 2026-11-28T00:36:47Z; kickoff was 18:00 UTC. (The update of this file that adds this log is the one write it cannot list.)
 
 ## 2. No code shared with our earlier project (swiftbotlabs/clerk)
 `tools/shared_lines.py` compares two code trees line by line (whitespace-normalised, lines of 25+ characters, comments skipped).
