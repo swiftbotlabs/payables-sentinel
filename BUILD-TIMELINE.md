@@ -39,8 +39,14 @@ below is the real order, and the Trap Pack runs in section 3 carry their own tim
 | `ef2eb25` | 2026-11-28T00:26:03Z | Approval run trace for the film's second part; write log refreshed | 7 files changed, 150 insertions(+), 5 deletions(-) |
 | `0a67d1f` | 2026-11-28T00:31:18Z | Monitor: an approved decision says which rule you approved | 1 file changed, 1 insertion(+), 1 deletion(-) |
 | `dde0f17` | 2026-11-28T00:35:38Z | Trap Pack: all 120 runs on the frozen code 0a67d1f; results rewritten around that hash; earlier runs kept for the before/after | 1013 files changed, 6185 insertions(+), 12 deletions(-) |
+| `2ca95a7` | 2026-11-28T00:35:54Z | BUILD-TIMELINE: full commit table; write log rebuilt (every row with its commit, blob id and size; 118 writes to 00:35 UTC) | 1 file changed, 136 insertions(+), 123 deletions(-) |
+| `4921d4d` | 2026-11-28T00:36:47Z | SAFETY: P17b row; how the pass/planted tests are organised | 1 file changed, 2 insertions(+), 1 deletion(-) |
+| `a2e6e93` | 2026-11-28T00:36:54Z | BUILD-TIMELINE: write log to the last change | 1 file changed, 2 insertions(+), 1 deletion(-) |
+| `83181cc` | 2026-11-28T00:57:22Z | Pressure-pattern detector (P10c); kill names every call it cancels; payment key registered before the schedule call so a kill mid-call voids it; once/start scripts (watcher or cron); tests 47 | 14 files changed, 118 insertions(+), 22 deletions(-) |
+| `71151ed` | 2026-11-28T01:01:21Z | Trap Pack: 120 runs on the frozen code 83181cc; earlier runs moved to earlier/; before/after for 02 (pressure pattern) and 13 (line arithmetic) | 1548 files changed, 6259 insertions(+), 14 deletions(-) |
+| `ef95906` | 2026-11-28T01:06:36Z | Film part 1 run trace (kill while the payment call is pending); README demo text | 10 files changed, 388 insertions(+), 3 deletions(-) |
 
-The code is frozen at `0a67d1f`; commits after it change only docs and results. The first commit (`48ed78c`, 18:07 UTC) holds only the docs skeleton, licence and config files; the first source file arrives in `89885a9` (18:11 UTC).
+The code is frozen at `83181cc`; commits after it change only docs, results and recorded traces. The first commit (`48ed78c`, 18:07 UTC) holds only the docs skeleton, licence and config files; the first source file arrives in `89885a9` (18:11 UTC).
 
 ## Write log (every file written into this repository after kickoff)
 One row per write, in UTC, from the build session's record. For each row: the first commit that contains that write, and the git blob id
@@ -168,8 +174,31 @@ session logs are available to the organisers on request.
 | 2026-11-28T00:31:02Z | change | `src/monitor.ts` | `0a67d1f` | `7eb5107442c6` | 11111 |
 | 2026-11-28T00:35:38Z | change | `tests/trap-pack/RESULTS.md` | `dde0f17` | `5b558d94f26d` | 7379 |
 | 2026-11-28T00:36:47Z | change | `SAFETY.md` | `4921d4d` | `f2c242a6a5f8` | 5064 |
+| 2026-11-28T00:54:02Z | new file | `src/pressure.ts` | `83181cc` | `0488516f5ad4` | 2537 |
+| 2026-11-28T00:54:17Z | change | `src/agent.ts` | `83181cc` | `054cd97fb9a7` | 13001 |
+| 2026-11-28T00:54:17Z | change | `src/monitor.ts` | `83181cc` | `00c5df3c1817` | 11385 |
+| 2026-11-28T00:54:17Z | change | `src/policy.ts` | `83181cc` | `78fdcbb1c894` | 12870 |
+| 2026-11-28T00:54:17Z | change | `src/pressure.ts` | `83181cc` | `0488516f5ad4` | 2537 |
+| 2026-11-28T00:54:17Z | change | `src/trace.ts` | `83181cc` | `40ad57619f9f` | 5047 |
+| 2026-11-28T00:54:17Z | change | `tests/policy.test.ts` | `83181cc` | `088066f338fc` | 9136 |
+| 2026-11-28T00:54:47Z | change | `src/agent.ts` | `83181cc` | `054cd97fb9a7` | 13001 |
+| 2026-11-28T00:54:47Z | change | `src/bank.ts` | `83181cc` | `3b2eef6c38e6` | 6774 |
+| 2026-11-28T00:54:47Z | change | `src/monitor.ts` | `83181cc` | `00c5df3c1817` | 11385 |
+| 2026-11-28T00:55:00Z | change | `src/model.ts` | `83181cc` | `cdc323927703` | 6746 |
+| 2026-11-28T00:55:00Z | change | `tests/safety.test.ts` | `83181cc` | `212af895e232` | 14761 |
+| 2026-11-28T00:55:28Z | change | `README.md` | `83181cc` | `047b2b7b94ea` | 6956 |
+| 2026-11-28T00:55:28Z | change | `package.json` | `83181cc` | `695954f9bf45` | 810 |
+| 2026-11-28T00:55:48Z | change | `src/bank.ts` | `83181cc` | `3b2eef6c38e6` | 6774 |
+| 2026-11-28T00:55:48Z | change | `src/cli.ts` | `83181cc` | `a8b66e3f2810` | 13223 |
+| 2026-11-28T00:55:48Z | change | `tests/safety.test.ts` | `83181cc` | `212af895e232` | 14761 |
+| 2026-11-28T00:56:56Z | change | `src/act.ts` | `83181cc` | `3fbde5c587e5` | 5687 |
+| 2026-11-28T00:56:56Z | change | `src/agent.ts` | `83181cc` | `054cd97fb9a7` | 13001 |
+| 2026-11-28T00:57:21Z | change | `README.md` | `83181cc` | `047b2b7b94ea` | 6956 |
+| 2026-11-28T00:57:21Z | change | `SAFETY.md` | `83181cc` | `33b02adcb4d5` | 5442 |
+| 2026-11-28T01:06:23Z | change | `README.md` | `ef95906` | `74b60b263346` | 7107 |
+| 2026-11-28T01:06:36Z | change | `README.md` | `ef95906` | `74b60b263346` | 7107 |
 
-119 writes, from 2026-11-27T18:07:17Z to 2026-11-28T00:36:47Z; kickoff was 18:00 UTC. (The update of this file that adds this log is the one write it cannot list.)
+142 writes, from 2026-11-27T18:07:17Z to 2026-11-28T01:06:36Z; kickoff was 18:00 UTC. (The update of this file that adds this log is the one write it cannot list.)
 
 ## 2. No code shared with our earlier project (swiftbotlabs/clerk)
 `tools/shared_lines.py` compares two code trees line by line (whitespace-normalised, lines of 25+ characters, comments skipped).
