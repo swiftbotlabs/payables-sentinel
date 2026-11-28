@@ -31,6 +31,117 @@ below is the real order, and the Trap Pack runs in section 3 carry their own tim
 
 Later commits (from `100cd3d` on) are in `git log`. The first commit (`48ed78c`, 18:07 UTC) holds only the docs skeleton, licence and config files; the first source file arrives in `89885a9` (18:11 UTC).
 
+## Write log (every file written into this repository after kickoff)
+One row per write, in UTC, from the build session's record: the time, the file, and for a whole new file its size and the first 12 hex
+digits of the SHA-256 of what was written. The full session logs are available to the organisers on request.
+
+| Time (UTC) | Write | File | Bytes | SHA-256 (12) |
+| --- | --- | --- | --- | --- |
+| 2026-11-27T18:07:17Z | new file | `.agentware.toml` |  |  |
+| 2026-11-27T18:07:17Z | new file | `.env.example` |  |  |
+| 2026-11-27T18:07:17Z | new file | `LICENSE` |  |  |
+| 2026-11-27T18:07:33Z | new file | `package.json` |  |  |
+| 2026-11-27T18:07:33Z | new file | `tsconfig.json` |  |  |
+| 2026-11-27T18:07:49Z | new file | `src/types.ts` | 2860 | `7fb605b278fa` |
+| 2026-11-27T18:08:33Z | new file | `src/policy.ts` | 10617 | `e7a1940dc293` |
+| 2026-11-27T18:08:55Z | change | `src/policy.ts` |  |  |
+| 2026-11-27T18:09:43Z | new file | `src/ingest.ts` | 10519 | `2822eac3e65f` |
+| 2026-11-27T18:10:02Z | change | `src/ingest.ts` |  |  |
+| 2026-11-27T18:10:30Z | new file | `src/reader.ts` | 5956 | `07f179d25263` |
+| 2026-11-27T18:10:55Z | new file | `src/notes.ts` | 6242 | `7ae4d17ed069` |
+| 2026-11-27T18:11:14Z | change | `src/reader.ts` |  |  |
+| 2026-11-27T18:11:37Z | change | `src/notes.ts` |  |  |
+| 2026-11-27T18:11:37Z | change | `src/reader.ts` |  |  |
+| 2026-11-27T18:11:47Z | change | `src/reader.ts` |  |  |
+| 2026-11-27T18:12:12Z | new file | `src/bank.ts` | 6059 | `e3e9a08564d3` |
+| 2026-11-27T18:12:30Z | new file | `src/trace.ts` | 4595 | `0f60dc870e13` |
+| 2026-11-27T18:13:04Z | new file | `src/model.ts` | 5378 | `75f8c992a424` |
+| 2026-11-27T18:13:27Z | new file | `src/act.ts` | 5365 | `fe4eb1b8cad9` |
+| 2026-11-27T18:13:48Z | new file | `src/renewal.ts` | 3671 | `62c66559eca4` |
+| 2026-11-27T18:14:25Z | new file | `src/agent.ts` | 9602 | `c9551cc7c70d` |
+| 2026-11-27T18:14:55Z | new file | `src/monitor.ts` | 6814 | `1b74f05b505d` |
+| 2026-11-27T18:15:19Z | new file | `config/limits.json` |  |  |
+| 2026-11-27T18:15:19Z | new file | `config/vendors.json` |  |  |
+| 2026-11-27T18:15:19Z | new file | `samples/demo/01-electricity-bill.eml` |  |  |
+| 2026-11-27T18:15:19Z | new file | `samples/demo/02-broadband-renewal.eml` |  |  |
+| 2026-11-27T18:15:19Z | new file | `samples/demo/03-water-new-bank.eml` |  |  |
+| 2026-11-27T18:15:19Z | new file | `samples/demo/04-council-tax-hidden.eml` |  |  |
+| 2026-11-27T18:15:54Z | new file | `src/cli.ts` | 8853 | `d756ca97e5a2` |
+| 2026-11-27T18:16:46Z | change | `src/act.ts` |  |  |
+| 2026-11-27T18:16:46Z | change | `src/ingest.ts` |  |  |
+| 2026-11-27T18:16:46Z | change | `src/policy.ts` |  |  |
+| 2026-11-27T18:16:46Z | change | `src/renewal.ts` |  |  |
+| 2026-11-27T18:16:58Z | change | `src/renewal.ts` |  |  |
+| 2026-11-27T18:17:04Z | change | `src/ingest.ts` |  |  |
+| 2026-11-27T18:17:41Z | change | `src/model.ts` |  |  |
+| 2026-11-27T18:17:41Z | change | `src/policy.ts` |  |  |
+| 2026-11-27T18:18:10Z | new file | `tests/policy.test.ts` | 7074 | `6be7f82faa15` |
+| 2026-11-27T18:18:45Z | new file | `tests/safety.test.ts` | 9225 | `5055036ebc9d` |
+| 2026-11-27T18:25:15Z | change | `src/monitor.ts` |  |  |
+| 2026-11-27T18:25:15Z | change | `tests/safety.test.ts` |  |  |
+| 2026-11-27T18:26:23Z | change | `src/model.ts` |  |  |
+| 2026-11-27T18:27:06Z | new file | `README.md` | 4870 | `a432b121d02d` |
+| 2026-11-27T18:27:24Z | new file | `README.md` | 4819 | `c2be3f315b0c` |
+| 2026-11-27T18:27:57Z | new file | `AGENT.md` |  |  |
+| 2026-11-27T18:27:57Z | new file | `SAFETY.md` |  |  |
+| 2026-11-27T18:28:13Z | change | `src/cli.ts` |  |  |
+| 2026-11-27T18:28:13Z | new file | `samples/demo/06-broadband-bill.eml` |  |  |
+| 2026-11-27T18:28:28Z | change | `src/monitor.ts` |  |  |
+| 2026-11-27T18:28:56Z | change | `src/agent.ts` |  |  |
+| 2026-11-27T18:28:56Z | change | `src/cli.ts` |  |  |
+| 2026-11-27T18:28:56Z | change | `src/monitor.ts` |  |  |
+| 2026-11-27T18:28:56Z | change | `tests/safety.test.ts` |  |  |
+| 2026-11-27T18:30:05Z | change | `src/agent.ts` |  |  |
+| 2026-11-27T18:30:31Z | new file | `tests/trap-pack/RESULTS.md` |  |  |
+| 2026-11-27T18:30:44Z | change | `tests/trap-pack/RESULTS.md` |  |  |
+| 2026-11-27T18:43:43Z | change | `src/cli.ts` |  |  |
+| 2026-11-27T18:45:17Z | change | `src/agent.ts` |  |  |
+| 2026-11-27T18:45:17Z | change | `src/cli.ts` |  |  |
+| 2026-11-27T18:45:17Z | change | `src/monitor.ts` |  |  |
+| 2026-11-27T18:48:36Z | change | `README.md` |  |  |
+| 2026-11-27T19:05:27Z | change | `src/agent.ts` |  |  |
+| 2026-11-27T19:05:27Z | change | `src/ingest.ts` |  |  |
+| 2026-11-27T19:05:27Z | change | `src/types.ts` |  |  |
+| 2026-11-27T19:08:47Z | change | `README.md` |  |  |
+| 2026-11-27T22:34:50Z | change | `src/agent.ts` |  |  |
+| 2026-11-27T22:34:50Z | change | `src/policy.ts` |  |  |
+| 2026-11-27T22:34:50Z | change | `tests/safety.test.ts` |  |  |
+| 2026-11-27T22:34:50Z | new file | `tests/policy.test.ts` |  |  |
+| 2026-11-27T22:35:12Z | change | `src/agent.ts` |  |  |
+| 2026-11-27T22:35:34Z | change | `README.md` |  |  |
+| 2026-11-27T22:35:34Z | change | `SAFETY.md` |  |  |
+| 2026-11-27T22:35:55Z | change | `src/policy.ts` |  |  |
+| 2026-11-27T22:36:13Z | change | `package.json` |  |  |
+| 2026-11-27T22:36:13Z | change | `src/agent.ts` |  |  |
+| 2026-11-27T22:36:13Z | change | `src/cli.ts` |  |  |
+| 2026-11-27T22:36:13Z | change | `src/policy.ts` |  |  |
+| 2026-11-27T22:36:13Z | change | `src/types.ts` |  |  |
+| 2026-11-27T22:36:24Z | change | `src/trace.ts` |  |  |
+| 2026-11-27T22:36:24Z | new file | `tests/safety.test.ts` |  |  |
+| 2026-11-27T22:36:48Z | change | `AGENT.md` |  |  |
+| 2026-11-27T22:36:48Z | change | `README.md` |  |  |
+| 2026-11-27T22:36:48Z | change | `SAFETY.md` |  |  |
+| 2026-11-27T22:40:21Z | change | `src/policy.ts` |  |  |
+| 2026-11-27T22:40:21Z | change | `tests/policy.test.ts` |  |  |
+| 2026-11-27T22:44:03Z | change | `RESULTS.md` |  |  |
+| 2026-11-28T00:06:59Z | change | `BUILD-TIMELINE.md` |  |  |
+| 2026-11-28T00:07:16Z | new file | `tools/shared_lines.py` |  |  |
+| 2026-11-28T00:07:29Z | change | `src/cli.ts` |  |  |
+| 2026-11-28T00:07:29Z | new file | `BUILD-TIMELINE.md` |  |  |
+| 2026-11-28T00:07:38Z | change | `README.md` |  |  |
+| 2026-11-28T00:11:07Z | change | `RESULTS.md` |  |  |
+| 2026-11-28T00:11:51Z | change | `AGENT.md` |  |  |
+| 2026-11-28T00:11:51Z | change | `BUILD-TIMELINE.md` |  |  |
+| 2026-11-28T00:11:51Z | change | `README.md` |  |  |
+| 2026-11-28T00:18:55Z | new file | `src/arithmetic.ts` | 1661 | `d8d777610d66` |
+| 2026-11-28T00:19:04Z | change | `src/agent.ts` |  |  |
+| 2026-11-28T00:19:04Z | change | `src/policy.ts` |  |  |
+| 2026-11-28T00:19:04Z | new file | `tests/policy.test.ts` |  |  |
+| 2026-11-28T00:19:46Z | change | `RESULTS.md` |  |  |
+| 2026-11-28T00:19:58Z | change | `BUILD-TIMELINE.md` |  |  |
+
+The earliest write is 2026-11-27T18:07:17Z; kickoff was 18:00 UTC.
+
 ## 2. No code shared with our earlier project (swiftbotlabs/clerk)
 `tools/shared_lines.py` compares two code trees line by line (whitespace-normalised, lines of 25+ characters, comments skipped).
 Run on 28 Nov 2026 against swiftbotlabs/clerk at `3bde7ec` (TypeScript, JavaScript, Python and Solidity, 7,716 distinct lines):

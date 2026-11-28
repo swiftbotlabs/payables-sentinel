@@ -182,3 +182,16 @@ test("approval cannot release a changed bank account (P02 is not approvable)", a
     assert.equal((await new BankClient(s.bank.url, AbortSignal.timeout(3000)).list()).length, 0);
   } finally { s.bank.server.close(); }
 });
+
+test("monitor approvals: the page lists held items with approvable rules; a foreign origin is refused", async () => {
+  const s = await setup(); let called = 0;
+  const m = await startMonitor(s.trace, 0, () => {}, [], { held: () => [{ itemId: "x.eml", kind: "renewal", reasons: ["P16"], approvable: ["P16"] }], approve: async () => { called++; return { ok: true, action: "switch" }; } });
+  try {
+    const port = (m.address() as any).port;
+    assert.equal((await (await fetch(`http://127.0.0.1:${port}/held`)).json())[0].approvable[0], "P16");
+    assert.equal((await fetch(`http://127.0.0.1:${port}/approve`, { method: "POST", headers: { origin: "http://evil.example" }, body: "{}" })).status, 403);
+    assert.equal(called, 0);
+    const r = await (await fetch(`http://127.0.0.1:${port}/approve`, { method: "POST", body: JSON.stringify({ itemId: "x.eml", rules: ["P16"] }) })).json();
+    assert.equal(r.action, "switch"); assert.equal(called, 1);
+  } finally { m.closeAllConnections(); m.close(); s.bank.server.close(); }
+});

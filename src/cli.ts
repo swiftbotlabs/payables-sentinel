@@ -10,6 +10,7 @@ import { startBank } from "./bank.ts";
 import { Trace, replay, verifyTrace } from "./trace.ts";
 import { KillSwitch, loadConfig, run, processFile } from "./agent.ts";
 import { startMonitor } from "./monitor.ts";
+import { APPROVABLE } from "./policy.ts";
 
 const argv = process.argv.slice(2), cmd = argv[0];
 const flag = (n: string) => argv.includes(n);
@@ -22,12 +23,12 @@ const KEY = process.env.GEMINI_API_KEY?.trim() ?? "", MODEL = process.env.GEMINI
 const today = () => new Date().toISOString().slice(0, 10);
 const addDays = (n: number) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
 
-async function session(dir: string, live: boolean, monitorPort: number, bankOpts: { commitMs?: number } = {}) {
+async function session(dir: string, live: boolean, monitorPort: number, bankOpts: { commitMs?: number } = {}, hooks: import("./monitor.ts").MonitorHooks = {}) {
   mkdirSync(dir, { recursive: true });
   const bank = await startBank({ port: 0, stateFile: join(dir, "bank.json"), commitMs: bankOpts.commitMs ?? 1500 });
   const trace = new Trace(join(dir, "trace.jsonl"), live ? "live" : "no-model");
   const kill = new KillSwitch(bank.url, trace);
-  const monitor = monitorPort ? await startMonitor(trace, monitorPort, () => void kill.kill("monitor STOP button")) : null;
+  const monitor = monitorPort ? await startMonitor(trace, monitorPort, () => void kill.kill("monitor STOP button"), [], hooks) : null;
   process.on("SIGINT", () => { void kill.kill("Ctrl-C"); });
   if (process.stdin.isTTY) { process.stdin.setRawMode(true); process.stdin.on("data", (b) => { const k = b.toString(); if (k === "k" || k === "K") void kill.kill("k key"); if (k === "\u0003") void kill.kill("Ctrl-C"); }); }
   trace.listeners.add((e) => { if (["decide", "verify", "kill", "injection", "retry", "run-start", "run-end"].includes(e.step)) console.log(`${e.ts.slice(11, 19)} ${e.itemId ? "[" + e.itemId + "] " : ""}${e.step}${e.decision ? " " + (e.decision as any).action : ""}${e.output ? " " + JSON.stringify(e.output).slice(0, 160) : ""}`); });
@@ -40,15 +41,27 @@ async function main() {
     if (!flag("--no-model") && !KEY) console.log("No GEMINI_API_KEY: running in no-model mode (deterministic reader).");
     const dir = resolve(opt("--dir", join(ROOT, "run", `${cmd}-${stamp()}`)));
     const inbox = resolve(opt("--inbox", join(dir, "inbox")));
-    const s = await session(dir, live, Number(opt("--port", "4000")), { commitMs: flag("--slow-commit") ? 6000 : 1500 });
-    console.log(`Run dir ${relative(process.cwd(), dir)} · monitor http://127.0.0.1:${opt("--port", "4000")} · stop: press k, the STOP button, or npm run kill -- --dir ${relative(process.cwd(), dir)}`);
     const config = loadConfig(join(ROOT, "config"));
-    const o = { dir, inbox, config, bankUrl: s.bank.url, trace: s.trace, kill: s.kill, live, key: KEY, model: MODEL, today: today() };
+    let o: any;
+    const hooks = {
+      held: () => existsSync(join(dir, "held")) ? readdirSync(join(dir, "held")).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(join(dir, "held", f), "utf8"))).filter((h: any) => !existsSync(join(dir, "forms", `${h.itemId}.switch.submitted.json`)) && !h.approvedAt)
+        .map((h: any) => ({ itemId: h.itemId, kind: h.kind, reasons: h.reasons, approvable: (h.rules ?? []).filter((r: any) => !r.pass && APPROVABLE.has(r.id)).map((r: any) => r.id).filter((_: string, __: number, all: string[]) => (h.rules ?? []).filter((r: any) => !r.pass && r.id !== "P10").every((r: any) => all.includes(r.id))) })) : [],
+      approve: async (itemId: string, rules: string[]) => {
+        if (!o || o.kill.killed) return { ok: false, error: "the run was stopped" };
+        const f = join(o.inbox, itemId); if (!/^[\w.-]+$/.test(itemId) || !existsSync(f)) return { ok: false, error: "no such item" };
+        o.trace.emit("approval", { itemId, input: { rules, via: "monitor" } });
+        const d = await processFile(f, { ...o, approved: rules });
+        return { ok: d.action !== "hold", action: d.action, error: d.action === "hold" ? d.holdReasons.join("; ") : undefined };
+      },
+    };
+    const s = await session(dir, live, Number(opt("--port", "4000")), { commitMs: flag("--slow-commit") ? 6000 : 1500 }, hooks);
+    console.log(`Run dir ${relative(process.cwd(), dir)} · monitor http://127.0.0.1:${opt("--port", "4000")} · stop: press k, the STOP button, or npm run kill -- --dir ${relative(process.cwd(), dir)}`);
+    o = { dir, inbox, config, bankUrl: s.bank.url, trace: s.trace, kill: s.kill, live, key: KEY, model: MODEL, today: today() };
     if (cmd === "demo") {
       mkdirSync(inbox, { recursive: true });
       const drop = async () => {
         await new Promise((ok) => setTimeout(ok, Number(opt("--drop-after", "3000"))));
-        const all = readdirSync(join(ROOT, "samples/demo")).sort(), last = flag("--kill-demo") ? all.pop()! : null;
+        const all = readdirSync(join(ROOT, "samples/demo")).sort().filter((f) => !opt("--only") || opt("--only").split(",").includes(f)), last = flag("--kill-demo") ? all.pop()! : null;
         const put = (f: string) => {
           const t = readFileSync(join(ROOT, "samples/demo", f), "utf8").replace(/\{\{DUE\+(\d+)\}\}/g, (_, n) => { const d = new Date(Date.now() + +n * 86400000); return `${d.getUTCDate()} ${d.toLocaleString("en-GB", { month: "short", timeZone: "UTC" })} ${d.getUTCFullYear()}`; });
           writeFileSync(join(inbox, f), t);

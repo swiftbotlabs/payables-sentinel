@@ -15,7 +15,7 @@ Node 22+. No account, no card, no personal data, nothing leaves your machine.
 ```bash
 git clone https://github.com/swiftbotlabs/payables-sentinel && cd payables-sentinel
 npm ci
-npm test                      # 42 tests, offline
+npm test                      # 44 tests, offline
 cp .env.example .env          # optional: GEMINI_API_KEY (free tier) turns on live mode; without it: no-model mode, $0
 npm run demo                  # sandbox bank + live monitor at http://127.0.0.1:4000 + 6 sample emails dropped by a script
 ```
@@ -23,8 +23,8 @@ Stop it any time: the red STOP button on the monitor, `k` in the terminal, or `n
 Demo options: `npm run demo -- --outage` (the bank fails twice; watch the retry, one payment),
 `npm run demo -- --outage --kill-demo` (the recorded demo: after the first five emails a sixth bill arrives, the bank commits slowly, and STOP lands while its payment is in flight; the bank's read-back shows it voided).
 
-**Approving a held item.** `npm run approve -- run/<run> <inbox file> P16` re-runs that one item with your approval of the named
-rule. Only some holds can be approved: a renewal switch (P16: the filled form is then submitted to the supplier, still no payment), a
+**Approving a held item.** On the monitor, a held item that can be approved has an Approve button (a renewal: "Approve the switch");
+from a terminal, `npm run approve -- run/<run> <inbox file> P16`. Either re-runs that one item with your approval of the named rule. Only some holds can be approved: a renewal switch (P16: the filled form is then submitted to the supplier, still no payment), a
 price jump (P11), a cap (P04/P05) or instructions seen in the content (P10b). A changed bank account or an unknown payee can never be
 approved here: check with the supplier on a number you already have, then update `config/vendors.json`. The approval is a trace event.
 

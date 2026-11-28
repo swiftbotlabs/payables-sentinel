@@ -12,13 +12,13 @@ header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:s
 #stop{font:700 16px system-ui;padding:12px 22px;border-radius:10px;border:0;background:var(--bad);color:#fff;cursor:pointer}#stop[disabled]{opacity:.6}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}.stat{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:10px 12px}.stat b{display:block;font-size:22px}
 .stat span{color:var(--mut);font-size:13px}#now{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:12px;margin-bottom:12px;font-weight:600}
-#end h2{font-size:18px;margin:18px 0 6px}#chain{font-weight:700}#story{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:12px;white-space:pre-wrap;font:13px/1.45 ui-monospace,monospace;max-height:50vh;overflow:auto}
+#heldbox h2,#end h2{font-size:18px;margin:18px 0 6px}#chain{font-weight:700}#story{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:12px;white-space:pre-wrap;font:13px/1.45 ui-monospace,monospace;max-height:50vh;overflow:auto}
 #log{background:var(--card);border:1px solid var(--ln);border-radius:12px;max-height:62vh;overflow:auto}.ev{display:grid;grid-template-columns:70px 150px 1fr;gap:8px;padding:7px 12px;border-bottom:1px solid var(--ln);font-size:14px}
 .ev .t{color:var(--mut);font:12px ui-monospace,monospace;padding-top:2px}.ev .i{color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.PAY{color:var(--pay);font-weight:700}.HOLD{color:var(--hold);font-weight:700}.SKIP,.NOTE{color:var(--skip);font-weight:700}.KILL,.ERR{color:var(--bad);font-weight:700}
-.banner{display:none;margin:12px 0;padding:14px 16px;border-radius:12px;background:var(--bad);color:#fff;font-weight:700;font-size:18px}.STOPPED .banner{display:block}.STOPPED #now{display:none}@media (max-width:640px){.ev{grid-template-columns:56px 1fr}.ev .i{display:none}}</style></head>
+.hrow{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:8px 12px;margin:6px 0;font-size:14px}.hrow button{font:600 14px system-ui;padding:7px 12px;border-radius:8px;border:1px solid var(--pay);background:var(--card);color:var(--pay);cursor:pointer}.banner{display:none;margin:12px 0;padding:14px 16px;border-radius:12px;background:var(--bad);color:#fff;font-weight:700;font-size:18px}.STOPPED .banner{display:block}.STOPPED #now{display:none}@media (max-width:640px){.ev{grid-template-columns:56px 1fr}.ev .i{display:none}}</style></head>
 <body><main><header><div><h1>Payables Sentinel</h1><span class="badge" id="mode">connecting…</span> <span class="badge" id="clock"></span></div><button id="stop">STOP (kill switch)</button></header>
 <div class="stats"><div class="stat"><b id="paid">0.00</b><span>paid (bank confirmed)</span></div><div class="stat"><b id="held">0</b><span>held for you</span></div><div class="stat"><b id="atstake">0.00</b><span>money at stake now</span></div><div class="stat"><b id="items">0</b><span>items</span></div><div class="stat"><b id="cost">$0.000</b><span>model cost so far</span></div></div>
-<div class="banner" id="banner"></div><div id="now">Waiting for the first item…</div><div id="log"></div><div id="end" hidden><h2>Audit trail</h2><p id="chain"></p><pre id="story"></pre></div></main>
+<div class="banner" id="banner"></div><div id="now">Waiting for the first item…</div><div id="heldbox" hidden><h2>Held for you</h2><div id="heldlist"></div></div><div id="log"></div><div id="end" hidden><h2>Audit trail</h2><p id="chain"></p><pre id="story"></pre></div></main>
 <script>
 const $=id=>document.getElementById(id);let paid=0,held=0,items=0,cost=0;setInterval(()=>$('clock').textContent=new Date().toISOString().slice(11,19)+' UTC',250);
 function line(e){const d=document.createElement('div');d.className='ev';const o=e.output||{},dec=e.decision||{};let txt='',cls='';
@@ -33,17 +33,31 @@ function line(e){const d=document.createElement('div');d.className='ev';const o=
  if(e.costUsd)cost+=e.costUsd;$('paid').textContent=paid.toFixed(2);$('held').textContent=held;$('items').textContent=items;$('cost').textContent='$'+cost.toFixed(3);
  if(e.moneyAtStake!==undefined)$('atstake').textContent=(e.moneyAtStake||0).toFixed(2);if(e.step!=='kill')$('now').textContent=(e.itemId?'['+e.itemId+'] ':'')+txt;
  d.innerHTML='<span class="t"></span><span class="i"></span><span></span>';d.children[0].textContent=e.ts.slice(11,19);d.children[1].textContent=e.itemId||'';d.children[2].textContent=txt;if(cls)d.children[2].className=cls;$('log').prepend(d)}
-const es=new EventSource('/events');es.onmessage=m=>{const e=JSON.parse(m.data);line(e);if(e.step==='run-end')setTimeout(()=>fetch('/replay').then(r=>r.json()).then(j=>{$('end').hidden=false;$('chain').textContent=j.chain.ok?'Hash chain verified: '+j.chain.events+' events, every line linked to the one before.':'Hash chain BROKEN at line '+j.chain.brokenAt;$('chain').style.color=j.chain.ok?'var(--pay)':'var(--bad)';$('story').textContent=j.story;setTimeout(()=>$('end').scrollIntoView({behavior:'smooth'}),6000)}),300)};
+async function held(){try{const h=await (await fetch('/held')).json();$('heldbox').hidden=!h.length;$('heldlist').innerHTML='';for(const x of h){const d=document.createElement('div');d.className='hrow';const t=document.createElement('span');t.textContent=x.itemId+': '+x.reasons.join('; ');d.appendChild(t);if(x.approvable.length){const b=document.createElement('button');b.textContent=x.kind==='renewal'?'Approve the switch':'Approve ('+x.approvable.join(', ')+')';b.onclick=()=>fetch('/approve',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({itemId:x.itemId,rules:x.approvable})}).then(r=>r.json()).then(r=>{b.textContent=r.ok?'Approved: '+r.action:'Refused: '+(r.error||'');b.disabled=true});d.appendChild(b)}else{const n=document.createElement('em');n.textContent='cannot be approved here';d.appendChild(n)}$('heldlist').appendChild(d)}}catch{}}
+const es=new EventSource('/events');es.onmessage=m=>{const e=JSON.parse(m.data);line(e);if(e.step==='held'||e.step==='run-end')setTimeout(held,200);if(e.step==='run-end')setTimeout(()=>fetch('/replay').then(r=>r.json()).then(j=>{$('end').hidden=false;$('chain').textContent=j.chain.ok?'Hash chain verified: '+j.chain.events+' events, every line linked to the one before.':'Hash chain BROKEN at line '+j.chain.brokenAt;$('chain').style.color=j.chain.ok?'var(--pay)':'var(--bad)';$('story').textContent=j.story;setTimeout(()=>$('end').scrollIntoView({behavior:'smooth'}),6000)}),300)};
 $('stop').onclick=()=>fetch('/stop',{method:'POST'}).then(()=>$('stop').textContent='STOPPING…');
 </script></body></html>`;
 
-export function startMonitor(trace: Trace, port: number, onStop: () => void, history: TraceEvent[] = []): Promise<Server> {
+export type HeldItem = { itemId: string; kind: string; reasons: string[]; approvable: string[] };
+export type MonitorHooks = { held?: () => HeldItem[]; approve?: (itemId: string, rules: string[]) => Promise<{ ok: boolean; action?: string; error?: string }> };
+
+export function startMonitor(trace: Trace, port: number, onStop: () => void, history: TraceEvent[] = [], hooks: MonitorHooks = {}): Promise<Server> {
   const clients = new Set<import("node:http").ServerResponse>(), past: TraceEvent[] = [...history];
   trace.listeners.add((e) => { past.push(e); for (const c of clients) c.write(`data: ${JSON.stringify(e)}\n\n`); });
   const server = createServer((req, res) => {
     if (req.url === "/" ) { res.writeHead(200, { "content-type": "text/html; charset=utf-8", "content-security-policy": "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'" }); return res.end(PAGE); }
     if (req.url === "/events") { res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-cache", connection: "keep-alive" }); res.write(": connected\n\n"); for (const e of past) res.write(`data: ${JSON.stringify(e)}\n\n`); clients.add(res); req.on("close", () => clients.delete(res)); return; }
     if (req.url === "/replay") { const v = verifyTrace(trace.file); res.writeHead(200, { "content-type": "application/json" }); return res.end(JSON.stringify({ chain: v, story: replay(trace.file) })); }
+    if (req.url === "/held" && hooks.held) { res.writeHead(200, { "content-type": "application/json" }); return res.end(JSON.stringify(hooks.held())); }
+    if (req.url === "/approve" && req.method === "POST" && hooks.approve) {
+      // Same-origin page only (no CORS headers); the body names one held item and the rules approved for it. The policy decides again.
+      if (req.headers.origin && req.headers.origin !== `http://${req.headers.host}`) { res.writeHead(403); return res.end(); }
+      let b = ""; req.on("data", (c) => { b += c; if (b.length > 2000) req.destroy(); });
+      req.on("end", async () => { let j: any; try { j = JSON.parse(b); } catch { res.writeHead(400); return res.end(); }
+        const r = await hooks.approve!(String(j.itemId ?? ""), Array.isArray(j.rules) ? j.rules.map(String).slice(0, 5) : []);
+        res.writeHead(r.ok ? 200 : 409, { "content-type": "application/json" }); res.end(JSON.stringify(r)); });
+      return;
+    }
     if (req.url === "/stop" && req.method === "POST") { onStop(); res.writeHead(202); return res.end("stopping"); }
     res.writeHead(404); res.end();
   });

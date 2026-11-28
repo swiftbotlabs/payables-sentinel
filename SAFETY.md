@@ -1,6 +1,6 @@
 # SAFETY.md
 
-All four safety items are enforced in code, not in the prompt. Every claim names the test that proves it (`npm test`, 42 tests).
+All four safety items are enforced in code, not in the prompt. Every claim names the test that proves it (`npm test`, 44 tests).
 
 ## Guardrails: the policy (`src/policy.ts`), checked before every money or outbound action
 | Rule | Holds / refuses when | Test (`tests/policy.test.ts`) |
