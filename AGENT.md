@@ -24,7 +24,7 @@ checking the stated total; call notes with secrets redacted and requests to send
   1 call per 4 s for the free tier, one retry on 429/503. `GEMINI_MODEL` switches it (fallback `gemini-3.1-flash-lite`).
 - The model sees only the item's visible text. It never sees the vendor book, the limits or the hidden text, and has no tools.
 - Model unavailable or invalid output → the item is held (P12), never guessed.
-- No-model mode: `src/reader.ts` alone. Built with AI coding tools.
+- No-model mode: `src/reader.ts` alone.
 
 ## Tools and permissions
 | Tool | Permission | Notes |

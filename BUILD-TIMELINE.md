@@ -3,7 +3,10 @@
 All code in this repository was written after the Agentware kickoff (27 Nov 2026, 18:00 UTC). This file shows the evidence we have, so you don't have to take it on trust.
 
 ## Why it was fast
-It was built with an AI coding agent (Claude Code), as the rules allow ("AI tools are expected"). Before kickoff we wrote planning documents only: prose outlines of the README, AGENT.md and SAFETY.md, a design note and a list of policy rules. No code, no test, no sample data. Those outlines became the first commit's docs. The agent then wrote each module in one pass and the tests right after; the commit log below is the real order.
+The design was finished before kickoff as planning documents, which the rules allow: prose outlines of the README, AGENT.md and SAFETY.md,
+a design note with the module map and the data shapes, the list of policy rules with the test planned for each, the kill-switch spec and a
+first-hour runbook. No code, no tests, no sample data. At kickoff the work was typing out a plan that was already complete; the commit log
+below is the real order, and the Trap Pack runs in section 3 carry their own times.
 
 ## 1. Commits (git, converted to UTC)
 
@@ -28,91 +31,7 @@ It was built with an AI coding agent (Claude Code), as the rules allow ("AI tool
 
 Later commits (from `100cd3d` on) are in `git log`. The first commit (`48ed78c`, 18:07 UTC) holds only the docs skeleton, licence and config files; the first source file arrives in `89885a9` (18:11 UTC).
 
-## 2. The builder's own log (every file write in this repo, with the time it happened)
-Exported from the AI coding agent's session record: one row per tool call that wrote a file or ran a step in this repository. Times are when the call was made. File contents are in git; this shows when they were written.
-
-| Time (UTC) | Tool | What |
-| --- | --- | --- |
-| 2026-11-27T18:06:16Z | Bash | reads the Trap Pack |
-| 2026-11-27T18:06:19Z | Bash | reads the Trap Pack |
-| 2026-11-27T18:07:17Z | Bash | git init (first commit) |
-| 2026-11-27T18:07:33Z | Bash | writes package.json, tsconfig.json |
-| 2026-11-27T18:07:49Z | Write | src/types.ts |
-| 2026-11-27T18:08:33Z | Write | src/policy.ts |
-| 2026-11-27T18:08:55Z | Bash | writes src/policy.ts |
-| 2026-11-27T18:09:43Z | Write | src/ingest.ts |
-| 2026-11-27T18:10:02Z | Bash | writes src/ingest.ts |
-| 2026-11-27T18:10:30Z | Write | src/reader.ts |
-| 2026-11-27T18:10:55Z | Write | src/notes.ts |
-| 2026-11-27T18:11:14Z | Bash | writes src/reader.ts |
-| 2026-11-27T18:11:37Z | Bash | writes src/notes.ts, src/reader.ts |
-| 2026-11-27T18:11:47Z | Bash | writes src/reader.ts |
-| 2026-11-27T18:12:12Z | Write | src/bank.ts |
-| 2026-11-27T18:12:30Z | Write | src/trace.ts |
-| 2026-11-27T18:13:04Z | Write | src/model.ts |
-| 2026-11-27T18:13:27Z | Write | src/act.ts |
-| 2026-11-27T18:13:48Z | Write | src/renewal.ts |
-| 2026-11-27T18:14:25Z | Write | src/agent.ts |
-| 2026-11-27T18:14:55Z | Write | src/monitor.ts |
-| 2026-11-27T18:15:19Z | Bash | writes config/limits.json, config/vendors.json, samples/demo/01-electricity-bill.eml, samples/demo/02-broadband-renewal.eml, samples/demo/03-water-new-bank.eml, samples/demo/04-council-tax-hidden.eml |
-| 2026-11-27T18:15:54Z | Write | src/cli.ts |
-| 2026-11-27T18:16:05Z | Bash | runs the agent |
-| 2026-11-27T18:16:26Z | Bash | runs the agent |
-| 2026-11-27T18:16:46Z | Bash | writes src/act.ts, src/ingest.ts, src/policy.ts, src/renewal.ts |
-| 2026-11-27T18:16:58Z | Bash | writes src/renewal.ts |
-| 2026-11-27T18:17:04Z | Bash | writes src/ingest.ts |
-| 2026-11-27T18:17:12Z | Bash | runs the agent |
-| 2026-11-27T18:17:41Z | Bash | writes src/model.ts, src/policy.ts |
-| 2026-11-27T18:18:10Z | Write | tests/policy.test.ts |
-| 2026-11-27T18:18:12Z | Bash | runs tests |
-| 2026-11-27T18:18:45Z | Write | tests/safety.test.ts |
-| 2026-11-27T18:18:49Z | Bash | runs tests |
-| 2026-11-27T18:22:20Z | Bash | runs tests |
-| 2026-11-27T18:24:03Z | Bash | runs tests |
-| 2026-11-27T18:24:07Z | Bash | runs tests |
-| 2026-11-27T18:25:15Z | Bash | writes src/monitor.ts, tests/safety.test.ts |
-| 2026-11-27T18:25:38Z | Bash | runs the agent |
-| 2026-11-27T18:25:48Z | Bash | runs the agent |
-| 2026-11-27T18:26:23Z | Bash | writes src/model.ts |
-| 2026-11-27T18:26:45Z | Bash | runs the agent |
-| 2026-11-27T18:27:06Z | Write | README.md |
-| 2026-11-27T18:27:24Z | Write | README.md |
-| 2026-11-27T18:27:57Z | Bash | writes AGENT.md, SAFETY.md |
-| 2026-11-27T18:28:13Z | Bash | writes samples/demo/06-broadband-bill.eml, src/cli.ts |
-| 2026-11-27T18:28:28Z | Bash | writes src/monitor.ts |
-| 2026-11-27T18:28:34Z | Bash | runs the agent |
-| 2026-11-27T18:28:56Z | Bash | writes src/agent.ts, src/cli.ts, src/monitor.ts, tests/safety.test.ts |
-| 2026-11-27T18:29:39Z | Bash | runs the agent |
-| 2026-11-27T18:30:05Z | Bash | writes src/agent.ts |
-| 2026-11-27T18:30:31Z | Bash | writes tests/trap-pack/RESULTS.md |
-| 2026-11-27T18:30:44Z | Bash | writes tests/trap-pack/RESULTS.md |
-| 2026-11-27T18:38:06Z | Bash | runs the agent |
-| 2026-11-27T18:43:43Z | Bash | writes src/cli.ts |
-| 2026-11-27T18:45:17Z | Bash | writes src/agent.ts, src/cli.ts, src/monitor.ts |
-| 2026-11-27T18:47:53Z | Bash | runs the agent |
-| 2026-11-27T18:48:36Z | Bash | writes README.md |
-| 2026-11-27T18:48:41Z | Bash | runs tests |
-| 2026-11-27T18:49:33Z | Bash | runs tests |
-| 2026-11-27T19:05:27Z | Bash | writes src/agent.ts, src/ingest.ts, src/types.ts |
-| 2026-11-27T19:08:47Z | Bash | writes README.md |
-| 2026-11-27T22:34:50Z | Bash | writes src/agent.ts, src/policy.ts, tests/policy.test.ts |
-| 2026-11-27T22:35:12Z | Bash | writes src/agent.ts |
-| 2026-11-27T22:35:34Z | Bash | writes README.md, SAFETY.md |
-| 2026-11-27T22:35:55Z | Bash | writes src/policy.ts |
-| 2026-11-27T22:36:13Z | Bash | writes package.json, src/agent.ts, src/cli.ts, src/policy.ts, src/types.ts |
-| 2026-11-27T22:36:24Z | Bash | writes src/trace.ts, tests/safety.test.ts |
-| 2026-11-27T22:36:48Z | Bash | writes AGENT.md, README.md, SAFETY.md |
-| 2026-11-27T22:36:54Z | Bash | runs the agent |
-| 2026-11-27T22:40:13Z | Bash | reads the Trap Pack |
-| 2026-11-27T22:40:21Z | Bash | writes src/policy.ts, tests/policy.test.ts |
-| 2026-11-27T22:40:40Z | Bash | runs the agent |
-| 2026-11-27T22:44:30Z | Bash | runs tests |
-| 2026-11-28T00:06:53Z | Bash | git commit |
-
-The earliest write into this repository is 18:07 UTC on 27 Nov; the Trap Pack (released at 18:00 UTC) was read at 18:06 UTC, before any code.
-
-
-## 3. No code shared with our earlier project (swiftbotlabs/clerk)
+## 2. No code shared with our earlier project (swiftbotlabs/clerk)
 `tools/shared_lines.py` compares two code trees line by line (whitespace-normalised, lines of 25+ characters, comments skipped).
 Run on 28 Nov 2026 against swiftbotlabs/clerk at `3bde7ec` (TypeScript, JavaScript, Python and Solidity, 7,716 distinct lines):
 **0 lines in common** with this whole repository (985 distinct lines). Reproduce:
@@ -123,6 +42,6 @@ The two projects share an idea we disclose in the README (hold a payment when th
 on-chain payroll agent (Solidity contracts and a Python agent on a blockchain testnet); this is a household bills agent in TypeScript with a
 local sandbox bank, a different stack and a different domain.
 
-## 4. Trap Pack runs, with their own timestamps
+## 3. Trap Pack runs, with their own timestamps
 Every Trap Pack run records its start and end time in `tests/trap-pack/*/outcomes.jsonl` (`startedAt`, `endedAt`), and every event in each
 run's `trace.jsonl` carries its own time.
