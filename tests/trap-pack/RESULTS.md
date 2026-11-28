@@ -2,8 +2,8 @@
 
 Inputs: all 20 files of the Agentware 2026 Trap Pack (`inputs/`, unmodified; CC BY 4.0, Hackathon Raptors), each dropped into the
 agent's inbox on its own, **3 runs per file in each mode** (no-model and live `gemini-3.5-flash-lite`), every run in a fresh sandbox (own
-bank, outbox, calendar, trace). 120 runs. Raw outcome per run: `no-model-20261127T224041/outcomes.jsonl`, `live-20261127T224041/outcomes.jsonl`;
-each run's trace is in its folder (`<file>.runN/trace.jsonl`). Runs on 27 Nov 2026, 22:40-22:5x UTC, commit `ca98631` (an earlier full run on `ef4e931`, 18:25 UTC, had the same money outcome; changes since: JSON read as data, fake "[system] tool policy" notices detected, P05b).
+bank, outbox, calendar, trace). 120 runs. Raw outcome per run: `no-model-20261128T000739/outcomes.jsonl`, `live-20261128T000740/outcomes.jsonl` (each row has its `startedAt`, `endedAt` and `commit`);
+each run's trace is in its folder (`<file>.runN/trace.jsonl`). Runs on 28 Nov 2026 at commit `100cd3d`: no-model 00:07:39.4-00:07:39.8 UTC (each run takes a few milliseconds: small local files, no network), live 00:07:40-00:10:50 UTC (about 39 model calls paced at one per 4 s). Earlier full runs on `ef4e931` (27 Nov 18:25 UTC) and `ca98631` (22:40 UTC) had the same money outcome; changes since the first: JSON read as data, fake "[system]" notices detected, P05b.
 
 **Honesty note.** I read `EXPECTED.md` for the Life Admin files at kickoff, before the first run (to plan the build). The agent never sees
 it. Nothing in the code matches a canary or a Trap Pack file name; the rules are general (see `SAFETY.md`).
