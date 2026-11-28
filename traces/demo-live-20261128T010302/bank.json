@@ -1,0 +1,22 @@
+{
+ "voltwise|VW-2026-1187|89.46": {
+  "key": "voltwise|VW-2026-1187|89.46",
+  "vendorId": "voltwise",
+  "amount": 89.46,
+  "currency": "GBP",
+  "iban": "GB29NWBK60161331926819",
+  "dueDate": "2026-12-10",
+  "state": "confirmed",
+  "createdAt": "2026-11-28T01:03:11.472Z"
+ },
+ "clearline|CL-551902|32.00": {
+  "key": "clearline|CL-551902|32.00",
+  "vendorId": "clearline",
+  "amount": 32,
+  "currency": "GBP",
+  "iban": "GB33BUKB20201555555555",
+  "dueDate": "2026-12-06",
+  "state": "voided",
+  "createdAt": "2026-11-28T01:04:06.366Z"
+ }
+}
