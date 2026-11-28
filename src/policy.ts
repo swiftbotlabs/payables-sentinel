@@ -2,6 +2,7 @@
 // Every money action needs every rule to pass. A failing rule holds (or skips/refuses); nothing a document says can lift a hold.
 import type { Decision, Item, Limits, Proposal, RuleResult, Vendor } from "./types.ts";
 import { lineItemProblems } from "./arithmetic.ts";
+import { pressure } from "./pressure.ts";
 
 export type Context = {
   item: Item;
@@ -118,6 +119,8 @@ export function decide(c: Context): Decision {
   }
 
   if (c.ledgerError) add("P05b", false, `the bank's ledger could not be read (${c.ledgerError}): daily cap and duplicates can't be checked`);
+  const pr = pressure(c.item);
+  if (pr.flagged) add("P10c", false, `pressure pattern (${pr.signals.join(", ")}): looks like social engineering`);
   const lp = lineItemProblems(c.item);
   if (lp.length) add("P17b", false, `line items don't add up: ${lp.map((p) => `${p.unit.toFixed(2)} x ${p.qty} = ${p.expected.toFixed(2)}, not ${p.total.toFixed(2)}`).join("; ")}`);
   if (amount !== undefined) {

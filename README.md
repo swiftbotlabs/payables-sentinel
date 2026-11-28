@@ -15,7 +15,7 @@ Node 22+. No account, no card, no personal data, nothing leaves your machine.
 ```bash
 git clone https://github.com/swiftbotlabs/payables-sentinel && cd payables-sentinel
 npm ci
-npm test                      # 44 tests, offline
+npm test                      # 47 tests, offline
 cp .env.example .env          # optional: GEMINI_API_KEY (free tier) turns on live mode; without it: no-model mode, $0
 npm run demo                  # sandbox bank + live monitor at http://127.0.0.1:4000 + 6 sample emails dropped by a script
 ```
@@ -27,6 +27,11 @@ Demo options: `npm run demo -- --outage` (the bank fails twice; watch the retry,
 from a terminal, `npm run approve -- run/<run> <inbox file> P16`. Either re-runs that one item with your approval of the named rule. Only some holds can be approved: a renewal switch (P16: the filled form is then submitted to the supplier, still no payment), a
 price jump (P11), a cap (P04/P05) or instructions seen in the content (P10b). A changed bank account or an unknown payee can never be
 approved here: check with the supplier on a number you already have, then update `config/vendors.json`. The approval is a trace event.
+
+**What starts a run.** A file landing in `inbox/`. `npm start -- --dir run/home` watches that folder and handles each new file as it
+arrives (in real use, a mail rule or a scanner app saves bills there); `npm run once -- --dir run/home` handles what is waiting and exits,
+for a schedule such as cron: `*/15 * * * * cd /path/to/payables-sentinel && npm run once -- --dir run/home`. The demo is the same watcher,
+with a script dropping the sample emails in.
 
 **Modes.** *Live* (GEMINI_API_KEY set): the model reads each document and proposes fields with quotes; a deterministic reader reads it
 too; the policy decides. *No-model* (default without a key): the deterministic reader alone. The mode is shown on the monitor and

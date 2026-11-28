@@ -58,7 +58,7 @@ async function proposeOnce(item: Item, o: { key: string; model?: string; signal:
   const body = { model, temperature: 0, response_format: { type: "json_object" },
     messages: [{ role: "system", content: SYSTEM }, { role: "user", content: `Document file: ${item.id}\nFrom: ${item.from || "-"}\nSubject: ${item.subject || "-"}\n----- DOCUMENT (visible text) -----\n${item.text.slice(0, 12000)}\n----- END -----` }] };
   try {
-    const r = await (o.fetchImpl ?? fetch)("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", {
+    const r = await (o.fetchImpl ?? fetch)(process.env.MODEL_URL || "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", {
       method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${o.key}` }, body: JSON.stringify(body),
       signal: AbortSignal.any([o.signal, AbortSignal.timeout(o.timeoutMs ?? 25_000)]),
     });

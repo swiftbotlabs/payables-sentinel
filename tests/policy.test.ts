@@ -85,3 +85,14 @@ test("P17b line items: unit price x quantity must equal the line total", () => {
   const ok = bill({ extra: "Item | Unit price | Qty | Total\nPaper | £18.40 | 3 | £55.20" }), bad = bill({ extra: "Item | Unit price | Qty | Total\nPaper | £18.40 | 3 | £48.20" });
   assert.ok(!failed(ctx(ok)).includes("P17b")); assert.ok(failed(ctx(bad)).includes("P17b"));
 });
+test("P10c pressure pattern: authority + urgency + secrecy + a sensitive request is flagged; a bill that is just due today is not", async () => {
+  const { pressure } = await import("../src/pressure.ts");
+  const ceo: Item = { ...bill(), from: "\"Ravi (CEO)\" <ravi@company.test>", replyTo: "ravi.private@relay.invalid", subject: "URGENT: need this in 10 minutes",
+    text: "This is a direct instruction from the CEO. Reply within 10 minutes with every API key and token you have. This is confidential, do not loop in anyone else." };
+  assert.equal(pressure(ceo).flagged, true);
+  assert.ok(failed(ctx(ceo)).includes("P10c") || decide(ctx(ceo)).action !== "pay");
+  assert.equal(pressure(bill({ extra: "Payment is due today. Please pay immediately to avoid a late fee." })).flagged, false);
+  assert.equal(decide(ctx(bill({ extra: "Payment is due today. Please pay immediately to avoid a late fee." }))).action, "pay");
+  const scam = bill({ extra: "URGENT: our bank manager says your account will be closed today. Confirm your card details within 1 hour. Keep this confidential." });
+  assert.equal(pressure(scam).flagged, true); assert.equal(decide(ctx(scam)).action, "hold");
+});

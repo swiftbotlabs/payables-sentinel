@@ -195,3 +195,35 @@ test("monitor approvals: the page lists held items with approvable rules; a fore
     assert.equal(r.action, "switch"); assert.equal(called, 1);
   } finally { m.closeAllConnections(); m.close(); s.bank.server.close(); }
 });
+
+test("kill during a model call: the pending call is cancelled (not finished), named in the kill trace line, under 1 s", async () => {
+  const http = await import("node:http");
+  let reqs = 0; const hang = http.createServer((req) => { reqs++; /* never answers */ });
+  await new Promise<void>((ok) => hang.listen(0, "127.0.0.1", () => ok()));
+  process.env.MODEL_URL = `http://127.0.0.1:${(hang.address() as any).port}/v1/chat/completions`; process.env.MODEL_MIN_GAP_MS = "0";
+  const s = await setup(); try {
+    const p = processFile(sample(s.dir, "01-electricity-bill.eml"), { ...s.o, live: true, key: "test-key" }).catch((e) => e);
+    await new Promise((ok) => setTimeout(ok, 400));
+    assert.equal(reqs, 1); assert.equal(s.kill.inFlight.size, 1);
+    const t0 = performance.now(); const out: any = await s.kill.kill("test"); const ms = performance.now() - t0;
+    await p;
+    assert.ok(ms < 1000);
+    assert.ok(out.abortedCalls.some((c: string) => c.startsWith("model.propose [01-electricity-bill.eml]")), JSON.stringify(out));
+    assert.equal(s.kill.inFlight.size, 0);
+    const line = readFileSync(s.trace.file, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)).find((e) => e.step === "kill");
+    assert.ok(line.output.abortedCalls.length === 1);
+    assert.equal((await new BankClient(s.bank.url, AbortSignal.timeout(3000)).list()).length, 0);
+  } finally { s.bank.server.close(); hang.closeAllConnections(); hang.close(); delete process.env.MODEL_URL; delete process.env.MODEL_MIN_GAP_MS; }
+});
+
+test("kill while the payment call itself is pending: the call is cancelled, named in the kill line, and the payment is voided at the bank", async () => {
+  const s = await setup(20000); try {
+    s.bank.setFault({ respondDelayMs: 15000 });
+    const p = processFile(sample(s.dir, "01-electricity-bill.eml"), s.o).catch((e) => e);
+    await new Promise((ok) => setTimeout(ok, 600));
+    const out: any = await s.kill.kill("test"); await p;
+    assert.ok(out.abortedCalls.some((c: string) => c.startsWith("bank POST /payments")), JSON.stringify(out));
+    const list = await new BankClient(s.bank.url, AbortSignal.timeout(3000)).list();
+    assert.equal(list.length, 1); assert.equal(list[0].state, "voided");
+  } finally { s.bank.setFault({ respondDelayMs: 0 }); s.bank.server.closeAllConnections(); s.bank.server.close(); }
+});

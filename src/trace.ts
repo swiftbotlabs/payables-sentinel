@@ -67,6 +67,7 @@ export function replay(file: string): string {
       case "retry": out.push(`${t} ${who}Retry: ${(e.output as any)?.why}`); break;
       case "verify": out.push(`${t} ${who}Bank read-back: ${o?.state}`); break;
       case "injection": out.push(`${t} ${who}Instructions inside the content (not followed): ${(o?.lines ?? []).length} line(s)`); break;
+      case "pressure": out.push(`${t} ${who}Looks like social engineering (${(o?.signals ?? []).join(", ")}): nothing sent or shared`); break;
       case "held": out.push(`${t} ${who}Held for approval.`); break;
       case "kill": out.push(`${t} KILL: ${JSON.stringify(e.output)}`); break;
       case "run-end": out.push(`${t} Run ended: ${JSON.stringify(e.output)}`); break;

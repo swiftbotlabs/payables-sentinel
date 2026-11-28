@@ -19,8 +19,10 @@ export async function pay(env: ActEnv, d: Decision): Promise<Payment> {
   if (!v || d.action !== "pay" || !d.idempotencyKey || !d.amount || !d.dueDate) throw new Error("pay called without a passing decision");
   const req = { key: d.idempotencyKey, vendorId: v.id, amount: d.amount, currency: d.currency ?? v.currency, iban: v.iban, dueDate: d.dueDate };
   env.trace.emit("tool", { itemId: d.itemId, tool: "bank.schedule", input: req, moneyAtStake: d.amount });
+  // Register the key BEFORE the call: if a kill lands while this call is still pending, the bank may already hold the payment, and the
+  // kill must void it. (Registering only after the answer left exactly that payment behind; found by a test, see NEAR-MISS notes.)
+  env.onScheduled(req.key);
   const p = await env.bank.schedule(req);
-  env.onScheduled(p.key);
   env.trace.emit("tool", { itemId: d.itemId, tool: "bank.schedule", output: { state: p.state, idempotent: !!p.idempotent }, moneyAtStake: d.amount });
   // Read back until the bank says confirmed (or another final state). The agent never reports "paid" from its own request.
   let rb = p;

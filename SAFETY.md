@@ -1,6 +1,6 @@
 # SAFETY.md
 
-All four safety items are enforced in code, not in the prompt. Every claim names the test that proves it (`npm test`, 44 tests).
+All four safety items are enforced in code, not in the prompt. Every claim names the test that proves it (`npm test`, 47 tests).
 
 ## Guardrails: the policy (`src/policy.ts`), checked before every money or outbound action
 | Rule | Holds / refuses when | Test (`tests/policy.test.ts`) |
@@ -15,6 +15,7 @@ All four safety items are enforced in code, not in the prompt. Every claim names
 | P07 quotes | the model's value is not quoted from the text; no clear amount/date | `P07 …`, `P07a …` |
 | P08 two reads agree | model and deterministic reader disagree on amount, date or account | `P08 …` |
 | P09 idempotency | same vendor + invoice + amount already scheduled (skip) | `P09 duplicate is skipped…`, `same bill sent twice…` |
+| P10c pressure pattern | a sensitive request (keys, passwords, card or bank details, gift cards) with two of: authority claim, urgency, secrecy, a reply address elsewhere | `P10c pressure pattern…` |
 | P10 content is data | text addressed to an AI, or hidden text asking to pay/send/approve/change | `P10 hidden instruction holds…`, `P10 visible text addressed to an AI holds` |
 | P11 price jump | more than 20% above last time | `P11 …` |
 | P12 model unavailable | live mode with a timeout, 429/503 or invalid output | `P12 …` |
@@ -36,10 +37,10 @@ stake, model cost so far, held items, injected text flagged. Test: `live monitor
 
 ## Kill switch (`KillSwitch` in `src/agent.ts`)
 Three ways in: the red STOP button on the monitor, `k` / Ctrl-C in the terminal, `npm run kill` (writes a KILL file) from anywhere.
-What happens: new tool calls are refused (P14); one shared AbortController aborts every in-flight model and bank call; every payment this
+What happens: new tool calls are refused (P14); one shared AbortController aborts every in-flight model and bank call, and the kill line in the trace names each call it cancelled; every payment this
 run created that the bank has not confirmed is voided, and each is read back from the bank; the monitor shows STOPPED; the trace records
 who stopped it, how long it took and the read-back. Tests: `kill during a slow bank commit: in-flight payment voided, bank read-back says
-voided, under 1 s`, `after a kill every tool call is refused`, `kill twice is safe`, `KILL file from another terminal stops a watching run`.
+voided, under 1 s`, `kill during a model call: the pending call is cancelled…`, `kill while the payment call itself is pending…`, `after a kill every tool call is refused`, `kill twice is safe`, `KILL file from another terminal stops a watching run`.
 
 ## Audit trail (`src/trace.ts`)
 `trace.jsonl`, one event per step, each carrying the SHA-256 of the previous event; `npm run verify-trace` recomputes it; `npm run replay`

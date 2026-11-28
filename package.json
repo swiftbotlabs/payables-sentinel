@@ -5,17 +5,20 @@
   "description": "Pays the bills you'd pay anyway, and holds the ones a fraudster wrote. Agentware 2026, Life Admin track.",
   "license": "MIT",
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "test": "node --import tsx --test tests/*.test.ts",
     "typecheck": "tsc --noEmit",
     "demo": "tsx src/cli.ts demo",
-    "start": "tsx src/cli.ts run",
+    "start": "tsx src/cli.ts run --watch",
     "kill": "tsx src/cli.ts kill",
     "approve": "tsx src/cli.ts approve",
     "replay": "tsx src/cli.ts replay",
     "verify-trace": "tsx src/cli.ts verify-trace",
-    "traps": "tsx src/cli.ts traps"
+    "traps": "tsx src/cli.ts traps",
+    "once": "tsx src/cli.ts run"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

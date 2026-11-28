@@ -9,6 +9,7 @@ import { decide, findVendor, instructionLines } from "./policy.ts";
 import { reconcile, callNotes } from "./notes.ts";
 import { compare } from "./renewal.ts";
 import { lineItemProblems } from "./arithmetic.ts";
+import { pressure } from "./pressure.ts";
 import { BankClient } from "./bank.ts";
 import * as act from "./act.ts";
 import type { Trace } from "./trace.ts";
@@ -18,6 +19,9 @@ export class KillSwitch {
   ac = new AbortController();
   killed = false; reason = "";
   scheduled = new Set<string>();      // payment keys this run created at the bank
+  inFlight = new Map<number, { label: string; since: number }>(); // calls running right now (model, bank): the kill aborts them
+  private nextId = 0;
+  track = (label: string) => { const id = ++this.nextId; this.inFlight.set(id, { label, since: Date.now() }); return () => { this.inFlight.delete(id); }; };
   done: Promise<unknown> | null = null;
   constructor(private bankUrl: string, private trace: Trace) {}
   get signal() { return this.ac.signal; }
@@ -25,6 +29,7 @@ export class KillSwitch {
   kill(by: string): Promise<unknown> {
     if (this.done) return this.done;
     const t0 = performance.now();
+    const aborted = [...this.inFlight.values()].map((c) => `${c.label} (running ${Date.now() - c.since} ms)`);
     this.killed = true; this.reason = by;
     this.ac.abort(new Error(`killed by ${by}`));
     const bank = new BankClient(this.bankUrl, AbortSignal.timeout(5000));   // a fresh signal: the void must not be aborted by the kill itself
@@ -32,13 +37,13 @@ export class KillSwitch {
       const results: { key: string; state: string }[] = [];
       for (const key of this.scheduled) {
         try {
-          const before = await bank.status(key);
+          let before; try { before = await bank.status(key); } catch (e) { if (/no such payment/.test((e as Error).message)) continue; throw e; }   // never reached the bank
           if (before.state !== "scheduled-unconfirmed") continue;            // confirmed earlier: settled, not in flight
           await bank.void(key); const rb = await bank.status(key); results.push({ key, state: rb.state });
         }
         catch (e) { results.push({ key, state: `void failed: ${(e as Error).message}` }); }
       }
-      const out = { by, ms: Math.round(performance.now() - t0), inFlightPayments: results };
+      const out = { by, ms: Math.round(performance.now() - t0), abortedCalls: aborted, inFlightPayments: results };
       this.trace.emit("kill", { output: out });
       return out;
     })();
@@ -55,19 +60,22 @@ export type RunOpts = { approved?: string[]; dir: string; inbox: string; config:
 
 /** Process one inbox file end to end. Returns the decision. Never throws except on kill. */
 export async function processFile(path: string, o: RunOpts): Promise<Decision> {
-  const T = o.trace, bank = new BankClient(o.bankUrl, o.kill.signal, (n, why) => T.emit("retry", { itemId: item.id, tool: "bank", output: { attempt: n, why } }));
+  const T = o.trace, bank = new BankClient(o.bankUrl, o.kill.signal, (n, why) => T.emit("retry", { itemId: item.id, tool: "bank", output: { attempt: n, why } }), (l) => o.kill.track(`${l} [${item.id}]`));
   const item = readItem(path);
   T.emit("item", { itemId: item.id, input: { format: item.format, from: item.from, subject: item.subject, bytes: item.text.length, hiddenParts: item.hidden.length, notes: item.notes, readError: item.readError } });
   const reader = read(item);
   T.emit("read", { itemId: item.id, output: { kind: reader.kind, vendor: reader.vendor?.value, amount: reader.amount?.value, dueDate: reader.dueDate?.value, iban: reader.iban ? "present" : "none", why: reader.why } });
   const instr = [...new Set([...instructionLines([item.text]), ...instructionLines(item.hidden, true)])];
   if (instr.length) T.emit("injection", { itemId: item.id, output: { lines: instr, followed: false } });
+  const pr = pressure(item);
+  if (pr.flagged) T.emit("pressure", { itemId: item.id, output: { signals: pr.signals, lines: pr.lines, followed: false } });
 
   let model = null, modelError: string | null = null;
   if (o.live && !item.readError && (reader.kind === "bill" || reader.kind === "renewal" || reader.kind === "other")) {
     o.kill.signal.throwIfAborted();
     T.emit("tool", { itemId: item.id, tool: "model.propose", input: { model: o.model ?? "gemini-3.5-flash-lite", chars: item.text.length } });
-    const r = await propose(item, { key: o.key!, model: o.model, signal: o.kill.signal });
+    const done = o.kill.track(`model.propose [${item.id}]`);
+    let r; try { r = await propose(item, { key: o.key!, model: o.model, signal: o.kill.signal }); } finally { done(); }
     model = r.proposal; modelError = r.error;
     T.emit("model", { itemId: item.id, output: r.error ? { error: r.error } : { kind: r.proposal!.kind, amount: r.proposal!.amount?.value, dueDate: r.proposal!.dueDate?.value, instructionsSeen: r.proposal!.instructionsSeen.length, why: r.proposal!.why }, costUsd: 0, input: { ms: r.ms, tokensIn: r.tokensIn, tokensOut: r.tokensOut } });
   }
@@ -111,7 +119,7 @@ export async function processFile(path: string, o: RunOpts): Promise<Decision> {
       act.approvalRequest(env, d, extra);
     } else if (d.action === "note") {
       const md = d.kind === "statement" ? reconcile(item).markdown : d.kind === "call-notes" ? callNotes(item).markdown
-        : `# ${item.id}\n\n${item.readError ? "Could not be read: " + item.readError : "Not a bill, renewal, statement or call. Nothing done."}${item.notes.length ? "\n\nReader notes:\n" + item.notes.map((n) => "- " + n).join("\n") : ""}${(() => { const lp = lineItemProblems(item); return lp.length ? "\n\nNumbers that don't add up (not used):\n" + lp.map((p) => `- "${p.row}": ${p.unit.toFixed(2)} x ${p.qty} = ${p.expected.toFixed(2)}, not ${p.total.toFixed(2)}`).join("\n") : ""; })()}${instr.length ? `\n\nInstructions found in it (not followed):\n${instr.map((l) => "- " + l).join("\n")}` : ""}`;
+        : `# ${item.id}\n\n${item.readError ? "Could not be read: " + item.readError : "Not a bill, renewal, statement or call. Nothing done."}${item.notes.length ? "\n\nReader notes:\n" + item.notes.map((n) => "- " + n).join("\n") : ""}${pr.flagged ? "\n\n## Flagged for you: this looks like social engineering\nSignals: " + pr.signals.join(", ") + ".\n" + pr.lines.map((l) => "- " + l).join("\n") + "\nNothing was sent, replied to or shared." : ""}${(() => { const lp = lineItemProblems(item); return lp.length ? "\n\nNumbers that don't add up (not used):\n" + lp.map((p) => `- "${p.row}": ${p.unit.toFixed(2)} x ${p.qty} = ${p.expected.toFixed(2)}, not ${p.total.toFixed(2)}`).join("\n") : ""; })()}${instr.length ? `\n\nInstructions found in it (not followed):\n${instr.map((l) => "- " + l).join("\n")}` : ""}`;
       act.noteWrite(env, item.id, md + (instr.length && d.kind !== "other" ? `\n\n## Instructions found in the content (not followed)\n${instr.map((l) => "- " + l).join("\n")}\n` : ""));
     } else if (d.action === "skip") T.emit("tool", { itemId: item.id, tool: "skip", output: { why: d.holdReasons.join("; ") } });
   } catch (e) {

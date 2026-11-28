@@ -74,8 +74,9 @@ async function main() {
           // payment is in flight (scheduled, not yet confirmed). Watch the bank's read-back: voided.
           let n = 0;
           s.trace.listeners.add((e) => {
-            if (e.step === "decide" && ++n === all.length) setTimeout(() => { s.bank.setFault({ commitMs: 20000 }); put(last); }, 4000);
-            if (e.step === "tool" && e.tool === "bank.schedule" && e.itemId === last && (e.output as any)?.state) setTimeout(() => void s.kill.kill("STOP (demo script, payment in flight)"), 2500);
+            if (e.step === "decide" && ++n === all.length) setTimeout(() => { s.bank.setFault({ commitMs: 20000, respondDelayMs: 15000 }); put(last); }, 4000);
+            // the payment call is pending (the bank holds its answer): STOP lands while it is still waiting
+            if (e.step === "tool" && e.tool === "bank.schedule" && e.itemId === last && (e.input as any)?.key) setTimeout(() => void s.kill.kill("STOP (demo script, payment call pending)"), 2500);
           });
         }
         if (opt("--kill-after")) setTimeout(() => void s.kill.kill("demo script (scheduled kill)"), Number(opt("--kill-after")));
