@@ -65,6 +65,10 @@ Sandbox bank only, no real payments. No real mailbox, bank or calendar connectio
 outbox a folder of drafts. Text and HTML only (no PDF or scanned images). One currency per bill. Held items wait for a human: that is by
 design, and the trace marks each one. Outside its track (meeting requests, PRs, research papers) it files a short note and does nothing.
 
+## When it was built
+All code was written after the Agentware kickoff (27 Nov 2026, 18:00 UTC), with an AI coding agent: the commit log, the builder's own
+file-write log and a no-shared-code check against our earlier project are in [BUILD-TIMELINE.md](BUILD-TIMELINE.md).
+
 ## What existed before 27 Nov 2026
 Nothing in this repository; all code was written after the Agentware kickoff (27 Nov 2026, 18:00 UTC; see the commit history). An
 earlier, separate project of ours (swiftbotlabs/clerk, an on-chain payroll agent) also holds payee changes; no code or files from it
