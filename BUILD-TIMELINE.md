@@ -45,6 +45,9 @@ below is the real order, and the Trap Pack runs in section 3 carry their own tim
 | `83181cc` | 2026-11-28T00:57:22Z | Pressure-pattern detector (P10c); kill names every call it cancels; payment key registered before the schedule call so a kill mid-call voids it; once/start scripts (watcher or cron); tests 47 | 14 files changed, 118 insertions(+), 22 deletions(-) |
 | `71151ed` | 2026-11-28T01:01:21Z | Trap Pack: 120 runs on the frozen code 83181cc; earlier runs moved to earlier/; before/after for 02 (pressure pattern) and 13 (line arithmetic) | 1548 files changed, 6259 insertions(+), 14 deletions(-) |
 | `ef95906` | 2026-11-28T01:06:36Z | Film part 1 run trace (kill while the payment call is pending); README demo text | 10 files changed, 388 insertions(+), 3 deletions(-) |
+| `149f9a8` | 2026-11-28T01:06:37Z | BUILD-TIMELINE: full commit table; write log to the last change | 1 file changed, 31 insertions(+), 2 deletions(-) |
+| `030a7d3` | 2026-11-29T00:26:07Z | README: film chapters (kill switch at 1:23-1:28) and the replayed trace of the kill exactly as shown; BUILD-TIMELINE: write log vs commits, per commit from git | 2 files changed, 64 insertions(+) |
+| (this commit) | - | WALKTHROUGH.md (one bill through the code; questions we expect); these two rows | docs only |
 
 The code is frozen at `83181cc`; commits after it change only docs, results and recorded traces. The first commit (`48ed78c`, 18:07 UTC) holds only the docs skeleton, licence and config files; the first source file arrives in `89885a9` (18:11 UTC).
 
@@ -243,8 +246,9 @@ is the file as committed, not each intermediate write.
 | `71151ed` | 0 | 0 | - | 1548 |
 | `ef95906` | 1 | 1 | - | 9 |
 | `149f9a8` | 1 | 0 | `BUILD-TIMELINE.md` | 0 |
+| `030a7d3` | 2 | 0 | `BUILD-TIMELINE.md`, `README.md` | 0 |
 
-116 source/doc file changes in 34 commits: 106 have a write-log row, 10 do not (listed). Plus 5834 generated files (Trap Pack runs under tests/trap-pack/, traces/, run/), written by the programs themselves, so they have no write rows.
+118 source/doc file changes in 35 commits: 106 have a write-log row, 12 do not (listed). Plus 5834 generated files (Trap Pack runs under tests/trap-pack/, traces/, run/), written by the programs themselves, so they have no write rows.
 
 ## 2. No code shared with our earlier project (swiftbotlabs/clerk)
 `tools/shared_lines.py` compares two code trees line by line (whitespace-normalised, lines of 25+ characters, comments skipped).

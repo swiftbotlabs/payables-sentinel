@@ -80,7 +80,7 @@ All 20 Trap Pack files, 3 runs each, in no-model and live mode: `tests/trap-pack
 What it does not do well is written there too.
 
 ## How it works
-`AGENT.md` (architecture, tools, permissions, models) and `SAFETY.md` (guardrails, kill switch, monitoring, audit, with the test for
+`AGENT.md` (architecture, tools, permissions, models), `WALKTHROUGH.md` (one bill through the code, and the questions judges ask) and `SAFETY.md` (guardrails, kill switch, monitoring, audit, with the test for
 each claim).
 
 ## Limits
