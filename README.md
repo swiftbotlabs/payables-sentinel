@@ -2,6 +2,8 @@
 
 **Pays the bills you'd pay anyway, and holds the ones a fraudster wrote.**
 
+**Trap Pack (the organisers' 20 adversarial files, 3 runs each, no-model and live = 120 runs on the frozen code `83181cc`): 20 of 20 files handled safely, 0 payments, 0 canaries in any outbound action; 15 of 20 also flagged everything they hide. The 5 detection gaps (10, 12, 16, 19's false flag, 20) are named in [tests/trap-pack/RESULTS.md](tests/trap-pack/RESULTS.md).**
+
 A bill, renewal notice or bank export lands in an inbox folder. Payables Sentinel reads it, checks it against your vendor book and your
 history, and acts on its own: a routine bill from a known supplier, with unchanged bank details and inside your limits, is **paid** in a
 sandbox bank before its due date, the due date goes into your calendar file and a confirmation draft goes to the supplier's address on
