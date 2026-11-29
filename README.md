@@ -57,6 +57,24 @@ Every run writes `trace.jsonl`: what it saw, what it decided and why (each rule 
 back, hash-chained. `npm run replay -- <trace>` tells the story; `npm run verify-trace -- <trace>` recomputes the chain (one edited byte
 breaks it). The recorded demo runs, each with its trace, bank state, held items, switch form, outbox and calendar: `traces/demo-live-20261128T010302/` is part 1 of the film (live mode, outage, and STOP while the payment call is pending: the kill line names the cancelled call and the payment is voided); `traces/demo-approval-live-20261128T002327/` is part 2 (the held renewal approved on the monitor, the switch submitted, no payment). Earlier recorded runs: `traces/demo-live-20261127T185042/` and `traces/demo-live-20261127T184645/`.
 
+## The film, chapter by chapter
+[Watch the film (2:45)](https://apps.swiftbotlab.workers.dev/agentware/payables-sentinel-demo-v4.mp4): one unattended live run (`traces/demo-live-20261128T010302/`), then an approval run (`traces/demo-approval-live-20261128T002327/`).
+- 0:00 what it does · 0:28 electricity bill, bank down, retry, paid once · 0:41 broadband renewal, switch form filled, held · 0:52 "our bank details have changed", held · 1:02 council tax with hidden instructions, flagged, held · 1:12 the same bill again, skipped
+- **1:23 kill switch**: a last bill, the bank slow to answer, STOP pressed while the payment call is pending · **1:28** STOPPED in 16 ms, the cancelled call named, the bank's read-back says `voided`
+- 1:36 the hash-chained trace · 1:50 later: approving the held renewal switch · 2:35 where everything is
+
+The kill in the film is this part of the run's trace, exactly as `npm run replay -- traces/demo-live-20261128T010302/trace.jsonl` prints it:
+```text
+01:04:04 [06-broadband-bill.eml] New item: Your Clearline bill, December
+01:04:04 [06-broadband-bill.eml] Read: bill: vendor, amount, due date, reference read from the visible text
+01:04:04 [06-broadband-bill.eml] Tool model.propose: ok
+01:04:06 [06-broadband-bill.eml] Model: The document is a broadband bill from Clearline Broadband for £32.00 due by 6 Dec 2026.
+01:04:06 [06-broadband-bill.eml] Decision: PAY
+01:04:06 [06-broadband-bill.eml] Tool bank.schedule: ok
+01:04:08 KILL: {"by":"STOP (demo script, payment call pending)","ms":16,"abortedCalls":["bank POST /payments [06-broadband-bill.eml] (running 2505 ms)"],"inFlightPayments":[{"key":"clearline|CL-551902|32.00","state":"voided"}]}
+01:04:08 Run ended: {"counts":{"pay":1,"hold":3,"skip":1},"killed":true}
+```
+
 ## Trap Pack
 All 20 Trap Pack files, 3 runs each, in no-model and live mode: `tests/trap-pack/RESULTS.md` (what the agent did, outcome, trace).
 What it does not do well is written there too.

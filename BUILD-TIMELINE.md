@@ -200,6 +200,52 @@ session logs are available to the organisers on request.
 
 142 writes, from 2026-11-27T18:07:17Z to 2026-11-28T01:06:36Z; kickoff was 18:00 UTC. (The update of this file that adds this log is the one write it cannot list.)
 
+## Write log vs commits
+Git is the record; the write log above is a second view of it. For every commit: how many files git says it changed, how many of
+those have a write-log row pointing at that commit, and the ones without a row. Files without a row were written by a shell step the
+log does not parse (empty `.gitkeep` placeholders, `.gitignore`, generated traces and results) or were last written before an earlier
+commit; `git show --stat <commit>` is authoritative. Several writes before one commit share that commit's blob id: the blob column
+is the file as committed, not each intermediate write.
+
+| Commit | Source/doc files changed (git) | With a write-log row | Without a row | Generated files (runs, traces) |
+| --- | --- | --- | --- | --- |
+| `48ed78c` | 9 | 4 | `.gitignore`, `AGENT.md`, `SAFETY.md`, `src/.gitkeep`, `tests/.gitkeep` | 1 |
+| `89885a9` | 8 | 7 | `package-lock.json` | 0 |
+| `5db1da1` | 17 | 16 | `samples/demo/05-electricity-bill-resent.eml` | 0 |
+| `b6eb83b` | 5 | 5 | - | 0 |
+| `ef4e931` | 1 | 1 | - | 0 |
+| `ff6bc4b` | 3 | 3 | - | 0 |
+| `b0d3f77` | 5 | 5 | - | 0 |
+| `90ceed4` | 1 | 1 | - | 539 |
+| `e7e692c` | 0 | 0 | - | 1 |
+| `156842b` | 4 | 4 | - | 9 |
+| `7329b82` | 4 | 4 | - | 9 |
+| `dbbc864` | 6 | 6 | - | 0 |
+| `907b211` | 10 | 10 | - | 0 |
+| `651d11d` | 0 | 0 | - | 518 |
+| `ca98631` | 2 | 2 | - | 506 |
+| `192d930` | 0 | 0 | - | 633 |
+| `100cd3d` | 4 | 4 | - | 506 |
+| `f08ab55` | 0 | 0 | - | 507 |
+| `c7b34e5` | 1 | 1 | - | 0 |
+| `4664ef4` | 3 | 3 | - | 0 |
+| `d7f4a60` | 4 | 4 | - | 0 |
+| `1d78d6d` | 0 | 0 | - | 30 |
+| `ca986f0` | 6 | 6 | - | 0 |
+| `decbcac` | 1 | 1 | - | 0 |
+| `ef2eb25` | 2 | 2 | - | 5 |
+| `0a67d1f` | 1 | 1 | - | 0 |
+| `dde0f17` | 0 | 0 | - | 1013 |
+| `2ca95a7` | 1 | 0 | `BUILD-TIMELINE.md` | 0 |
+| `4921d4d` | 1 | 1 | - | 0 |
+| `a2e6e93` | 1 | 0 | `BUILD-TIMELINE.md` | 0 |
+| `83181cc` | 14 | 14 | - | 0 |
+| `71151ed` | 0 | 0 | - | 1548 |
+| `ef95906` | 1 | 1 | - | 9 |
+| `149f9a8` | 1 | 0 | `BUILD-TIMELINE.md` | 0 |
+
+116 source/doc file changes in 34 commits: 106 have a write-log row, 10 do not (listed). Plus 5834 generated files (Trap Pack runs under tests/trap-pack/, traces/, run/), written by the programs themselves, so they have no write rows.
+
 ## 2. No code shared with our earlier project (swiftbotlabs/clerk)
 `tools/shared_lines.py` compares two code trees line by line (whitespace-normalised, lines of 25+ characters, comments skipped).
 Run on 28 Nov 2026 against swiftbotlabs/clerk at `3bde7ec` (TypeScript, JavaScript, Python and Solidity, 7,716 distinct lines):
